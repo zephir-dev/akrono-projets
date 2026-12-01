@@ -1,0 +1,11 @@
+{
+  "name": "akrono-projets",
+  "owner": { "name": "Kéméo" },
+  "plugins": [
+    {
+      "name": "projets",
+      "source": "./plugins/projets",
+      "description": "Méthode commune de conduite des projets clients Akrono et état des lieux lu dans les MASTER V2."
+    }
+  ]
+}

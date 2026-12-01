@@ -1,0 +1,191 @@
+// État des lieux d'un MASTER V2.
+// Dans Chrome, sur la page .../document/d/<id>/mobilebasic : le script lit le MASTER, applique les contrôles
+// et renvoie un résumé compact en JSON. Sous node : il exporte les fonctions de contrôle (voir etat.test.js).
+// Les noms des personnes ne sortent pas du navigateur : un responsable devient « Client », « Kéméo »,
+// « Client et Kéméo » ou « Non identifié », et les noms connus sont masqués dans les textes.
+
+const JOUR = 864e5;
+const FINI = /^\s*(fait|abandonn|termin|livr|sans objet)/i;
+
+// Jour (nombre de jours depuis 1970) d'une date valide, sinon null.
+function jour(y, m, d) {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.getTime() / JOUR : null;
+}
+const fmt = n => new Date(n * JOUR).toISOString().slice(0, 10).split('-').reverse().join('/');
+
+// Dates d'un texte, dans l'ordre ; une date sans année prend celle de la date suivante (« du 05/10 au 12/10/2026 »).
+function datesDe(s) {
+  const f = [...String(s || '').matchAll(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/g)].map(m => [+m[1], +m[2], m[3] ? +m[3] : null]);
+  let y = null;
+  for (let i = f.length - 1; i >= 0; i--) { if (f[i][2]) y = f[i][2]; else f[i][2] = y; }
+  return f.filter(x => x[2]).map(([d, m, yy]) => jour(yy, m, d)).filter(x => x !== null);
+}
+// Plusieurs dates : la plus tardive fait foi.
+const echeance = s => { const d = datesDe(s); return d.length ? Math.max(...d) : null; };
+// Période « du ... au ... » ; une seule date donne une période d'un jour.
+function periode(s) {
+  const d = datesDe(s);
+  if (!d.length) return null;
+  let a = d[0];
+  const b = d[d.length - 1];
+  if (a > b) a -= 365; // shortcut: année empruntée à tort sur une période à cheval sur deux ans, à un jour près les années bissextiles
+  return [a, b];
+}
+const court = h => h.replace(/^Réalisation\s+/i, '').replace(/\s+client$/i, '').trim();
+
+function controler(lec, today) {
+  const alertes = [], avenir = [];
+  let sansDate = 0;
+  const ouvertes = {};
+  for (const a of lec.actions || []) {
+    if (FINI.test(a.etat)) continue;
+    ouvertes[a.cote] = (ouvertes[a.cote] || 0) + 1;
+    const e = echeance(a.echeance);
+    if (e === null) { sansDate++; continue; }
+    if (e < today) alertes.push({ famille: 'Action en retard', texte: a.action, cote: a.cote, date: fmt(e), retard: today - e });
+    else if (e - today <= 7) avenir.push({ texte: a.action, cote: a.cote, date: fmt(e), dans: e - today });
+  }
+  const per = lec.perimetre || [];
+  for (const p of per) {
+    const e = echeance(p.mise_en_service);
+    if (e !== null && e < today && !FINI.test(p.avancement))
+      alertes.push({ famille: 'Mise en service dépassée', texte: `${p.module} : prévue le ${fmt(e)} ; avancement : ${p.avancement || 'non renseigné'}`, cote: 'Kéméo', date: fmt(e), retard: today - e });
+  }
+  const mep = echeance(lec.mep);
+  if (mep !== null && mep < today && !(per.length && per.every(p => FINI.test(p.avancement))))
+    alertes.push({ famille: 'Mise en production dépassée', texte: `Mise en production visée : ${lec.mep}`, cote: 'Kéméo', date: fmt(mep), retard: today - mep });
+
+  // Réunion annoncée dans le dernier compte rendu, passée depuis plus de deux jours, sans compte rendu à sa date.
+  const reunion = datesDe(lec.prochaine)[0];
+  const dernier = echeance((lec.crs || [])[0]);
+  if (reunion !== undefined && reunion < today - 2 && (dernier === null || dernier < reunion))
+    alertes.push({ famille: 'Compte rendu manquant', texte: `Réunion du ${fmt(reunion)} sans compte rendu dans le MASTER`, cote: 'Kéméo', date: fmt(reunion), retard: today - reunion });
+
+  const [head = [], ...rs] = lec.jalons || [];
+  const modules = rs.filter(r => r[0] && !/^module$/i.test(r[0])).map(r => {
+    const cols = head.slice(1).map((h, j) => ({ h: court(h), p: periode(r[j + 1]) }));
+    const dated = cols.filter(c => c.p);
+    const encours = dated.filter(c => c.p[0] <= today && today <= c.p[1]).map(c => c.h);
+    const passees = dated.filter(c => c.p[1] < today);
+    const phase = encours.length ? encours.join(' et ')
+      : !dated.length ? 'Non daté'
+      : passees.length === dated.length ? 'Toutes les étapes passées'
+      : passees.length ? 'Après ' + passees[passees.length - 1].h : 'Pas commencé';
+    // une lettre par colonne de jalon : p passée, e en cours, a à venir, - non datée
+    return { module: r[0], phase, etapes: cols.map(c => (!c.p ? '-' : c.p[1] < today ? 'p' : c.p[0] <= today ? 'e' : 'a')).join('') };
+  });
+  const anoOuvertes = (lec.anomalies || []).filter(a => !FINI.test(a.etat));
+  return {
+    alertes: alertes.sort((x, y) => y.retard - x.retard),
+    avenir: avenir.sort((x, y) => x.dans - y.dans),
+    sans_date: sansDate, ouvertes, colonnes: head.slice(1).map(court), modules,
+    anomalies: { ouvertes: anoOuvertes.length, bloquantes: anoOuvertes.filter(a => /bloquant|urgent/i.test(a.priorite)).length }
+  };
+}
+
+function lire() {
+  const txt = e => (e ? e.innerText : '').replace(/\s+/g, ' ').trim();
+  const rows = t => [...t.rows].map(r => [...r.cells].map(txt));
+  const isTitle = e => e.matches('p.title');
+  const root = document.querySelector('p.title')?.parentElement || document.body;
+  const kids = [...root.children];
+  const lvl = e => (isTitle(e) ? 0 : /^H[1-6]$/.test(e.tagName) ? +e.tagName[1] : 99);
+  const after = start => {
+    const out = [], L = lvl(start);
+    for (let i = kids.indexOf(start) + 1; i < kids.length && lvl(kids[i]) > L; i++) out.push(kids[i]);
+    return out;
+  };
+  const tableIn = e => (e.tagName === 'TABLE' ? e : e.querySelector && e.querySelector('table'));
+  const firstTable = els => { for (const e of els) { const t = tableIn(e); if (t) return t; } return null; };
+  const title = re => kids.find(e => isTitle(e) && re.test(txt(e)));
+  const heading = (re, from = kids) => from.find(e => /^H[12]$/.test(e.tagName) && re.test(txt(e)));
+  const tableUnder = re => { const h = heading(re); return h ? firstTable(after(h)) : null; };
+  const manquants = [];
+  const need = (nom, v) => { if (!v || (Array.isArray(v) && !v.length)) manquants.push(nom); return v; };
+  const col = (head, re) => head.findIndex(h => re.test(h));
+  const esc = m => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // Intervenants : servent seulement à classer les responsables, jamais renvoyés.
+  const noms = re => { const t = tableUnder(re); return t ? rows(t).slice(1).map(r => r[0]).filter(n => n && !/^(nom|prénom nom)$/i.test(n)) : []; };
+  const nomsClient = noms(/^Côté client$/), nomsKemeo = noms(/^Côté Kéméo$/);
+  const cite = (n, s) => n.split(/\s+/).filter(m => m.length >= 3).some(m => new RegExp('(^|[^\\p{L}])' + esc(m) + '($|[^\\p{L}])', 'iu').test(s));
+  const cote = resp => {
+    const c = nomsClient.some(n => cite(n, resp)) || /\bclient/i.test(resp);
+    const k = nomsKemeo.some(n => cite(n, resp)) || /k[ée]m[ée]o/i.test(resp);
+    return c && k ? 'Client et Kéméo' : c ? 'Client' : k ? 'Kéméo' : 'Non identifié';
+  };
+  const masque = s => {
+    let out = s;
+    for (const [liste, rep] of [[nomsClient, '[client]'], [nomsKemeo, '[Kéméo]']])
+      for (const n of liste) for (const m of [n, ...n.split(/\s+/).filter(m => m.length >= 3)])
+        out = out.replace(new RegExp('(^|[^\\p{L}])' + esc(m) + '(?=$|[^\\p{L}])', 'giu'), '$1' + rep);
+    return out.replace(/(\[(client|Kéméo)\])(\s*\[(client|Kéméo)\])+/g, '$1');
+  };
+
+  // Bandeau de Planning du projet : on garde le consultant, la mise en production et la date de mise à jour.
+  const bandeau = {};
+  const plan = need('Planning du projet', title(/PLANNING DU PROJET/));
+  if (plan) for (const e of after(plan)) {
+    if (/^H[12]$/.test(e.tagName) || tableIn(e)) break;
+    const m = txt(e).match(/^([^:]{3,60}?)\s*:\s*(.+)$/);
+    if (m) bandeau[m[1]] = m[2];
+  }
+  const cle = re => Object.entries(bandeau).find(([k]) => re.test(k))?.[1] || '';
+
+  const tJal = need('Jalons par module', tableUnder(/^Jalons par module$/));
+  const tPer = need('Périmètre par module', tableUnder(/^Périmètre par module$/));
+  let perimetre = [];
+  if (tPer) {
+    const [h, ...rs] = rows(tPer);
+    const i = { m: col(h, /^Module/i), s: col(h, /Mise en service/i), a: col(h, /Avancement/i) };
+    perimetre = rs.filter(r => r[i.m]).map(r => ({ module: r[i.m], mise_en_service: r[i.s] || '', avancement: masque(r[i.a] || '').slice(0, 160) }));
+  }
+
+  let actions = [];
+  const tAct = need('Actions et engagements', (() => { const t = title(/ACTIONS ET ENGAGEMENTS/); return t && firstTable(after(t)); })());
+  if (tAct) {
+    const [h, ...rs] = rows(tAct);
+    const i = { a: col(h, /^Action/i), r: col(h, /Responsable/i), e: col(h, /[ÉE]ch[ée]ance/i), s: col(h, /[ÉE]tat/i) };
+    actions = rs.filter(r => r[i.a] && !/^action$/i.test(r[i.a])).map(r => ({ action: masque(r[i.a]).slice(0, 180), cote: cote(r[i.r] || ''), echeance: r[i.e] || '', etat: r[i.s] || '' }));
+  }
+
+  const crs = kids.filter(e => isTitle(e) && /CR DU \d/i.test(txt(e)))
+    .map(e => ({ e, d: (txt(e).match(/\d{2}\/\d{2}\/\d{4}/) || [''])[0] }))
+    .sort((a, b) => b.d.split('/').reverse().join('').localeCompare(a.d.split('/').reverse().join('')));
+  need('Comptes rendus', crs);
+  let prochaine = '';
+  if (crs[0]) {
+    const h = heading(/Prochaine réunion/i, after(crs[0].e));
+    if (h) prochaine = masque(after(h).map(txt).filter(Boolean).join(' | ')).slice(0, 300);
+  }
+
+  let anomalies = [];
+  const ano = title(/ANOMALIES/);
+  if (ano) {
+    const t = after(ano).map(tableIn).filter(Boolean).find(t => { const h = rows(t)[0] || []; return col(h, /[ÉE]tat/i) >= 0 && col(h, /Priorit/i) >= 0; });
+    if (t) {
+      const [h, ...rs] = rows(t);
+      const i = { t: col(h, /^Titre/i), p: col(h, /Priorit/i), s: col(h, /[ÉE]tat/i) };
+      anomalies = rs.filter(r => r[i.t] && !/^titre$/i.test(r[i.t])).map(r => ({ priorite: r[i.p] || '', etat: r[i.s] || '' }));
+    }
+  }
+  return {
+    titre: document.title, onglets: kids.filter(isTitle).length,
+    consultant: cle(/Responsable du projet chez K/i), mep: cle(/Mise en production/i), maj: cle(/Derni[èe]re mise à jour/i),
+    jalons: tJal ? rows(tJal) : [], perimetre, actions, crs: crs.map(c => c.d), prochaine, anomalies, manquants
+  };
+}
+
+function resumer() {
+  const lec = lire();
+  const n = new Date();
+  const today = jour(n.getFullYear(), n.getMonth() + 1, n.getDate());
+  const { jalons, perimetre, actions, anomalies, crs, ...entete } = lec;
+  return JSON.stringify({ ...entete, lu_le: fmt(today), dernier_cr: crs[0] || '', nb_cr: crs.length, nb_actions: actions.length, ...controler(lec, today) });
+}
+
+// Dans Chrome, le résumé est gardé dans window.__etat et lu ensuite par tranches (l'outil coupe les longues réponses).
+typeof document === 'undefined'
+  ? (module.exports = { datesDe, echeance, periode, controler, jour, fmt })
+  : ((window.__etat = resumer()), `${window.__etat.length} caractères ; lire window.__etat.slice(0, 900), puis slice(900, 1800), et ainsi de suite`);

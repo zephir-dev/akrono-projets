@@ -1,0 +1,169 @@
+<title>État des lieux projets</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : tableau de bord lu en Point MASTER, les exceptions d'abord
+   IDEA le MASTER lui-même : sa charte (GABARIT), ses pastilles, ses en-têtes de tableau crème
+   PICTURE la grille des jalons : une ligne par module, une case par étape C P R Recette G M
+   COLOUR blanc, titres #1E1B4B, indigo #4F39F6, en-têtes #F5F0D6, pastilles du MASTER, rouge pour le retard
+   TYPE Plus Jakarta Sans 800 pour les titres, Inter pour le texte
+   LAYOUT sommaire fixe à gauche ; chiffres clés, puis Cette semaine, puis la grille, puis un bloc par projet ; une colonne sous 900 px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1024);--ink:light-dark(#374151,#d1d5db);--h:light-dark(#1E1B4B,#e0e7ff);--acc:light-dark(#4F39F6,#a5b4fc);--mut:light-dark(#6B7280,#9ca3af);--line:light-dark(#E5E7EB,#2a2c4a);--soft:light-dark(#F9FAFB,#16183a);--thb:light-dark(#F5F0D6,#2b2611);--thi:light-dark(#5D4714,#f5e9b8);--todo-b:light-dark(#E0E7FF,#25265e);--todo-i:light-dark(#3730A3,#c7d2fe);--run-b:light-dark(#FEF3C7,#3a2d0c);--run-i:light-dark(#92400E,#fcd34d);--ok-b:light-dark(#DCFCE7,#0f2f1e);--ok-i:light-dark(#166534,#86efac);--grey-b:light-dark(#F3F4F6,#23253f);--late-b:light-dark(#FEE2E2,#3b1416);--late-i:light-dark(#991B1B,#fca5a5)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;color:var(--h);letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,44px);font-weight:800}
+h2{font-size:24px;font-weight:800;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+h3{font-size:18px;font-weight:700}
+a{color:var(--acc)}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr)}
+nav.toc{position:sticky;top:0;align-self:start;height:100svh;overflow:auto;border-right:1px solid var(--line);padding:26px 14px 26px max(16px,env(safe-area-inset-left,0px));font-size:14px}
+nav.toc b{display:block;font-family:"Plus Jakarta Sans",sans-serif;color:var(--h);font-size:16px;margin-bottom:12px}
+nav.toc a{display:flex;justify-content:space-between;gap:8px;color:var(--mut);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.toc a.on{background:var(--todo-b);color:var(--todo-i);font-weight:600}
+nav.toc .n{font-variant-numeric:tabular-nums;color:var(--late-i);font-weight:600}
+details.mtoc{display:none}
+main{padding-block:32px 80px;padding-left:max(4vw,16px);padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1120px}
+section{margin-bottom:44px;scroll-margin-top:12px}
+.meta{color:var(--mut);margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:22px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:800 34px/1 "Plus Jakarta Sans",sans-serif;color:var(--h);font-variant-numeric:tabular-nums}
+.kpi.late b{color:var(--late-i)}
+.kpi span{font-size:13.5px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--todo-b);color:var(--todo-i);border-color:transparent;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--thb);color:var(--thi);font-weight:600;text-align:left;padding:8px 10px;border:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;color:var(--h)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:5px;white-space:nowrap}
+.p-late{background:var(--late-b);color:var(--late-i)}
+.p-run{background:var(--run-b);color:var(--run-i)}
+.p-todo{background:var(--todo-b);color:var(--todo-i)}
+.p-grey{background:var(--grey-b);color:var(--mut)}
+.p-ok{background:var(--ok-b);color:var(--ok-i)}
+.grid td.c{width:58px;padding:4px;text-align:center}
+.cell{display:block;height:26px;border-radius:5px;font-size:12px;line-height:26px;font-weight:600}
+.s-p{background:var(--grey-b);color:var(--mut)}
+.s-e{background:var(--run-b);color:var(--run-i);outline:2px solid color-mix(in srgb,var(--run-i) 50%,transparent)}
+.s-a{background:var(--todo-b);color:var(--todo-i)}
+.s--{border:1px dashed var(--line)}
+.grid tr.proj td{background:var(--soft);font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;color:var(--h)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.proj-card{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+.proj-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px 18px;font-size:14px;margin-bottom:14px}
+.facts div span{display:block;color:var(--mut);font-size:12.5px}
+.warn{background:var(--late-b);color:var(--late-i);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.empty{color:var(--mut);font-style:italic}
+.how{font-size:14.5px}
+.how td:first-child{white-space:nowrap}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}nav.toc{display:none}details.mtoc{display:block;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}details.mtoc summary{font-weight:600;cursor:pointer}details.mtoc a{display:block;padding:7px 0;color:var(--ink);text-decoration:none}main{padding-left:max(5vw,16px,env(safe-area-inset-left,0px))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;border-bottom:1px solid var(--line);padding-block:8px}.stack td{border:0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:400}.grid td.c{width:auto}}
+</style>
+
+<details class="mtoc"><summary>Sommaire</summary><div id="mtoc"></div></details>
+<div class="wrap">
+<nav class="toc" id="toc"><b>État des lieux</b></nav>
+<main id="main">
+<section id="ensemble" data-t="Vue d'ensemble">
+<h1>État des lieux des projets</h1>
+<p class="meta" id="meta"></p>
+<div class="kpis" id="kpis"></div>
+</section>
+<section id="semaine" data-t="Cette semaine">
+<h2>Cette semaine : ce qui demande une action</h2>
+<div class="chips" id="chips" role="group" aria-label="Filtrer les alertes"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Projet</th><th>Alerte</th><th>Ce qui est constaté</th><th>Côté</th><th>Date</th><th>Retard</th></tr></thead><tbody id="alertes"></tbody></table></div>
+<h3 style="margin-top:22px">À échéance dans les sept jours</h3>
+<div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Projet</th><th>Action</th><th>Côté</th><th>Échéance</th></tr></thead><tbody id="avenir"></tbody></table></div>
+</section>
+<section id="jalons" data-t="Vue par jalon">
+<h2>Où en est chaque module</h2>
+<div class="scroll"><table class="grid"><thead id="ghead"></thead><tbody id="gbody"></tbody></table></div>
+<div class="legend"><span><i class="s-p"></i>Étape passée</span><span><i class="s-e"></i>En cours aujourd'hui</span><span><i class="s-a"></i>À venir</span><span><i class="s--"></i>Non datée</span></div>
+</section>
+<div id="projets"></div>
+<section id="calcul" data-t="Comment c'est calculé">
+<h2>Comment c'est calculé</h2>
+<div class="scroll"><table class="how"><thead><tr><th>Alerte</th><th>Règle</th><th>Lu dans le MASTER</th></tr></thead><tbody>
+<tr><td>Action en retard</td><td>Action qui n'est ni Fait ni Abandonné, dont l'échéance est passée. Plusieurs dates : la plus tardive fait foi.</td><td>Actions et engagements</td></tr>
+<tr><td>Compte rendu manquant</td><td>Réunion annoncée dans le dernier compte rendu, passée depuis plus de deux jours, sans compte rendu à sa date.</td><td>Réunions</td></tr>
+<tr><td>Mise en service dépassée</td><td>Date de mise en service passée et avancement qui ne commence pas par « Fait ».</td><td>Périmètre par module</td></tr>
+<tr><td>Mise en production dépassée</td><td>Date visée passée alors qu'un module n'est pas Fait.</td><td>Bandeau du Planning du projet</td></tr>
+</tbody></table></div>
+<p class="meta">Lecture seule : rien n'est écrit dans les MASTER. Les noms des personnes ne quittent pas le navigateur : seul le côté (client ou Kéméo) est repris. Une alerte fausse se corrige dans le MASTER, pas dans cette page.</p>
+</section>
+</main>
+</div>
+
+<script>
+{
+const DATA = /*__DATA__*/null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => 'p-' + String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const fam = {'Action en retard':'p-late','Compte rendu manquant':'p-run','Mise en service dépassée':'p-todo','Mise en production dépassée':'p-late'};
+const jours = n => n === 0 ? "aujourd'hui" : n + ' j';
+const main = document.getElementById('main');
+if (!DATA || !DATA.projets) { main.innerHTML = '<h1>État des lieux des projets</h1><p class="empty">Aucune lecture : lancer /projets:etat-des-lieux.</p>'; }
+else {
+  const P = DATA.projets;
+  const all = P.flatMap(p => p.alertes.map(a => ({...a, client: p.client})));
+  const count = f => all.filter(a => a.famille === f).length;
+  document.getElementById('meta').textContent = `Lu le ${DATA.genere_le} dans ${P.length} MASTER V2, par ${DATA.auteur}. Règles : ${DATA.regles}.`;
+  const k = [[P.length,'projets lus',''],[all.length,'alertes','late'],[count('Action en retard'),'actions en retard','late'],[count('Compte rendu manquant'),'comptes rendus manquants',''],[count('Mise en service dépassée') + count('Mise en production dépassée'),'échéances de module dépassées',''],[P.reduce((s,p)=>s+p.anomalies.bloquantes,0),'anomalies bloquantes ou urgentes','']];
+  document.getElementById('kpis').innerHTML = k.map(([n,l,c]) => `<div class="kpi ${c}"><b>${n}</b><span>${esc(l)}</span></div>`).join('');
+
+  const fams = [...new Set(all.map(a => a.famille))];
+  let filtre = 'Toutes';
+  const chips = document.getElementById('chips');
+  const drawChips = () => { chips.innerHTML = ['Toutes', ...fams].map(f => `<button type="button" aria-pressed="${f === filtre}" data-f="${esc(f)}">${esc(f)} (${f === 'Toutes' ? all.length : count(f)})</button>`).join(''); };
+  const drawAlertes = () => {
+    const rows = all.filter(a => filtre === 'Toutes' || a.famille === filtre).sort((x, y) => y.retard - x.retard);
+    document.getElementById('alertes').innerHTML = rows.length ? rows.map(a => `<tr><td data-l="Projet"><a href="#${slug(a.client)}">${esc(a.client)}</a></td><td data-l="Alerte"><span class="pill ${fam[a.famille] || 'p-grey'}">${esc(a.famille)}</span></td><td data-l="Constat">${esc(a.texte)}</td><td data-l="Côté">${esc(a.cote)}</td><td data-l="Date" class="num">${esc(a.date)}</td><td data-l="Retard" class="num">${a.retard} j</td></tr>`).join('') : '<tr><td colspan="6" class="empty">Aucune alerte.</td></tr>';
+  };
+  chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filtre = b.dataset.f; drawChips(); drawAlertes(); });
+  drawChips(); drawAlertes();
+
+  const av = P.flatMap(p => p.avenir.map(a => ({...a, client: p.client}))).sort((x, y) => x.dans - y.dans);
+  document.getElementById('avenir').innerHTML = av.length ? av.map(a => `<tr><td data-l="Projet">${esc(a.client)}</td><td data-l="Action">${esc(a.texte)}</td><td data-l="Côté">${esc(a.cote)}</td><td data-l="Échéance" class="num">${esc(a.date)} (${jours(a.dans)})</td></tr>`).join('') : '<tr><td colspan="4" class="empty">Rien dans les sept jours.</td></tr>';
+
+  const cols = P.find(p => p.colonnes && p.colonnes.length)?.colonnes || ['C','P','R','Recette','G','M'];
+  document.getElementById('ghead').innerHTML = `<tr><th>Module</th>${cols.map(c => `<th class="c" style="text-align:center">${esc(c)}</th>`).join('')}<th>Aujourd'hui</th></tr>`;
+  const lbl = {p:'passée', e:'en cours', a:'à venir', '-':'non datée'};
+  document.getElementById('gbody').innerHTML = P.map(p => `<tr class="proj"><td colspan="${cols.length + 2}">${esc(p.client)}</td></tr>` + (p.modules.length ? p.modules.map(m => `<tr><td>${esc(m.module)}</td>${[...m.etapes.padEnd(cols.length, '-')].slice(0, cols.length).map((s, i) => `<td class="c"><span class="cell s-${s}" title="${esc(cols[i])} : ${lbl[s]}">${s === 'e' ? esc(cols[i]) : ''}</span></td>`).join('')}<td>${esc(m.phase)}</td></tr>`).join('') : `<tr><td colspan="${cols.length + 2}" class="empty">Jalons par module non lus.</td></tr>`)).join('');
+
+  const ouv = o => Object.entries(o || {}).map(([c, n]) => `${n} ${esc(c)}`).join(', ') || 'aucune';
+  document.getElementById('projets').innerHTML = P.map(p => `<section class="proj-card" id="${slug(p.client)}" data-t="${esc(p.client)}" data-n="${p.alertes.length}">
+<div class="proj-head"><h2 style="border:0;margin:0;padding:0">${esc(p.client)}</h2><a href="${esc(p.master)}">Ouvrir le MASTER</a></div>
+${p.manquants && p.manquants.length ? `<div class="warn">Lecture partielle : ${esc(p.manquants.join(', '))} introuvable dans le MASTER. Aucune alerte n'est déduite de ces parties.</div>` : ''}
+<div class="facts">
+<div><span>Responsable chez Kéméo</span>${esc(p.consultant || 'non renseigné')}</div>
+<div><span>Mise en production visée</span>${esc(p.mep || 'non renseignée')}</div>
+<div><span>MASTER mis à jour le</span>${esc(p.maj || 'non renseigné')}</div>
+<div><span>Dernier compte rendu</span>${esc(p.dernier_cr || 'aucun')} (${p.nb_cr} au total)</div>
+<div><span>Actions ouvertes</span>${ouv(p.ouvertes)}${p.sans_date ? `, dont ${p.sans_date} sans échéance lisible` : ''}</div>
+<div><span>Anomalies et évolutions ouvertes</span>${p.anomalies.ouvertes}${p.anomalies.bloquantes ? `, dont ${p.anomalies.bloquantes} bloquantes ou urgentes` : ''}</div>
+</div>
+<p style="font-size:14px;margin:0 0 12px"><b>Prochaine réunion annoncée :</b> ${esc(p.prochaine || 'non renseignée')}</p>
+${p.alertes.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Alerte</th><th>Constat</th><th>Côté</th><th>Retard</th></tr></thead><tbody>${p.alertes.map(a => `<tr><td data-l="Alerte"><span class="pill ${fam[a.famille] || 'p-grey'}">${esc(a.famille)}</span></td><td data-l="Constat">${esc(a.texte)}</td><td data-l="Côté">${esc(a.cote)}</td><td data-l="Retard" class="num">${a.retard} j</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Aucune alerte.</p>'}
+<p class="meta" style="font-size:13px">${p.onglets} onglets lus le ${esc(p.lu_le)}.</p>
+</section>`).join('');
+
+  const secs = [...document.querySelectorAll('section[data-t]')];
+  document.getElementById('toc').insertAdjacentHTML('beforeend', secs.map(s => `<a href="#${s.id}"><span>${esc(s.dataset.t)}</span><span class="n">${s.dataset.n && s.dataset.n !== '0' ? s.dataset.n : ''}</span></a>`).join(''));
+  document.getElementById('mtoc').innerHTML = secs.map(s => `<a href="#${s.id}">${esc(s.dataset.t)}</a>`).join('');
+  document.getElementById('mtoc').addEventListener('click', e => { if (e.target.closest('a')) document.querySelector('details.mtoc').open = false; });
+  const tocObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll('#toc a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-15% 0px -75% 0px'});
+  secs.forEach(s => tocObs.observe(s));
+}
+}
+</script>
