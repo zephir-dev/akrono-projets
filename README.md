@@ -11,6 +11,7 @@ Méthode commune de conduite des projets clients Akrono, distribuée comme plugi
 | `regles/` | Les règles : copie datée de GABARIT et PRATIQUES (le Drive reste la référence), règles communes proposées, contrôles de l'état des lieux. |
 | Skill `methode` | Se charge seule dès qu'on travaille sur un projet client et indique quelle règle lire. |
 | Skill `etat-des-lieux` | `/projets:etat-des-lieux` : lit chaque MASTER V2 dans Chrome, applique les contrôles, publie une page HTML. Lecture seule. |
+| `google/` (hors plugin) | Test de la lecture des MASTER par Google (Apps Script), mêmes contrôles. Ce que fait Google, avec quels droits et ce qui sort : [google/README.md](google/README.md). |
 
 ## Installer (une fois par poste)
 
