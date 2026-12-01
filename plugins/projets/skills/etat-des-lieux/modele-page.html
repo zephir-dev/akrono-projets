@@ -95,7 +95,7 @@ td:first-child{font-weight:600;color:var(--h)}
 <section id="calcul" data-t="Comment c'est calculé">
 <h2>Comment c'est calculé</h2>
 <div class="scroll"><table class="how"><thead><tr><th>Alerte</th><th>Règle</th><th>Lu dans le MASTER</th></tr></thead><tbody>
-<tr><td>Action en retard</td><td>Action qui n'est ni Fait ni Abandonné, dont l'échéance est passée. Plusieurs dates : la plus tardive fait foi.</td><td>Actions et engagements</td></tr>
+<tr><td>Action en retard</td><td>Action qui n'est ni Fait ni Abandonné, dont l'échéance est passée. Plusieurs dates : la plus tardive fait foi ; un mois seul (« décembre 2026 ») vaut son dernier jour. Une action « à fixer » ou « après validation » n'est pas suivie : elle est comptée à part.</td><td>Actions et engagements</td></tr>
 <tr><td>Compte rendu manquant</td><td>Réunion annoncée dans le dernier compte rendu, passée depuis plus de deux jours, sans compte rendu à sa date.</td><td>Réunions</td></tr>
 <tr><td>Mise en service dépassée</td><td>Date de mise en service passée et avancement qui ne commence pas par « Fait ».</td><td>Périmètre par module</td></tr>
 <tr><td>Mise en production dépassée</td><td>Date visée passée alors qu'un module n'est pas Fait.</td><td>Bandeau du Planning du projet</td></tr>
@@ -119,7 +119,7 @@ else {
   const all = P.flatMap(p => p.alertes.map(a => ({...a, client: p.client})));
   const count = f => all.filter(a => a.famille === f).length;
   document.getElementById('meta').textContent = `Lu le ${DATA.genere_le} dans ${P.length} MASTER V2, par ${DATA.auteur}. Règles : ${DATA.regles}.`;
-  const k = [[P.length,'projets lus',''],[all.length,'alertes','late'],[count('Action en retard'),'actions en retard','late'],[count('Compte rendu manquant'),'comptes rendus manquants',''],[count('Mise en service dépassée') + count('Mise en production dépassée'),'échéances de module dépassées',''],[P.reduce((s,p)=>s+p.anomalies.bloquantes,0),'anomalies bloquantes ou urgentes','']];
+  const k = [[P.length,'projets lus',''],[all.length,'alertes','late'],[count('Action en retard'),'actions en retard','late'],[count('Compte rendu manquant'),'comptes rendus manquants',''],[count('Mise en service dépassée') + count('Mise en production dépassée'),'échéances de module dépassées',''],[P.reduce((s,p)=>s+p.sans_date,0) + ' / ' + P.reduce((s,p)=>s+Object.values(p.ouvertes||{}).reduce((a,b)=>a+b,0),0),'actions ouvertes sans échéance lisible, donc non suivies',''],[P.reduce((s,p)=>s+p.anomalies.bloquantes,0),'anomalies bloquantes ou urgentes','']];
   document.getElementById('kpis').innerHTML = k.map(([n,l,c]) => `<div class="kpi ${c}"><b>${n}</b><span>${esc(l)}</span></div>`).join('');
 
   const fams = [...new Set(all.map(a => a.famille))];

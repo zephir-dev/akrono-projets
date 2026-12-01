@@ -1,6 +1,8 @@
 # Gabarit du MASTER Client AKRONO V2 (copie)
 
-Copie du 01/12/2026 du fichier GABARIT.md, version du 20/11/2026, rangé dans le Drive partagé AKRONO PROJETS, dossier `_METHODE (A lire)/claude`. **Le Drive reste la référence** jusqu'à la décision de l'équipe en Point MASTER ; en cas d'écart, le Drive fait foi. Seuls les noms de clients ont été retirés.
+Copie du 01/12/2026 du fichier GABARIT.md, version du 20/11/2026, rangé dans le Drive partagé AKRONO PROJETS, dossier `_METHODE (A lire)/claude`. **Le Drive reste la référence** jusqu'à la décision de l'équipe en Point MASTER ; en cas d'écart, le Drive fait foi.
+
+Différences avec l'original, lu dans l'aperçu du Drive : mise en forme Markdown et numérotation des sections retirée ; noms de clients retirés ; chemin local du code remplacé par « le code d'Akrono Labs » ; deux passages coupés par l'aperçu (texte entre chevrons) complétés et marqués **[complété]**. Relire l'original avant toute décision.
 
 ## Le document
 
@@ -48,7 +50,7 @@ Document : Google Doc « MASTER Client AKRONO V2 » (`1TIunz3MuHl83BLF94HteGLygm
 ## Gabarit d'un onglet de MODULE
 
 - Titre 1 existant (icône + « Module X ») : inchangé.
-- Carte « Ce que fait ce module » : tableau 1 x 1, largeur 680 pt, padding 12 pt, fond = teinte 50 du module, bordure gauche 3 pt = teinte 600, autres bordures 0.5 pt = teinte 100 (ou la teinte 50). Contenu : « Ce que fait ce module » (Plus Jakarta Sans 700, 11 pt, teinte 700, espace après 4) ; une phrase de présentation (Inter 10.5 pt #1E1B4B, espace après 8) ; une à trois lignes « Au quotidien : … », « Gestion : … », « Paramétrage : … » (Inter 10 pt #374151, interligne 130, espace après 3, libellé en gras teinte 700). Source des textes : le code d'Akrono Labs en LECTURE SEULE (lib/admin/app-modules.ts pour le nom et la description, dossier app/module/).
+- Carte « Ce que fait ce module » : tableau 1 x 1, largeur 680 pt, padding 12 pt, fond = teinte 50 du module, bordure gauche 3 pt = teinte 600, autres bordures 0.5 pt = teinte 100 (ou la teinte 50). Contenu : « Ce que fait ce module » (Plus Jakarta Sans 700, 11 pt, teinte 700, espace après 4) ; une phrase de présentation (Inter 10.5 pt #1E1B4B, espace après 8) ; une à trois lignes « Au quotidien : … », « Gestion : … », « Paramétrage : … » (Inter 10 pt #374151, interligne 130, espace après 3, libellé en gras teinte 700). Source des textes : le code d'Akrono Labs en LECTURE SEULE (lib/admin/app-modules.ts pour le nom et la description, dossier app/module/ **[complété : suite coupée par l'aperçu]**).
 - Titre 2 « Périmètre du module », consigne « ajouter une ligne par prestation du contrat rattachée à ce module (connexion, synchronisation, reprise) », puis tableau : Fonction | Dans le projet | Remarque. Une ligne par fonction du module ; « Dans le projet » = pastille « À définir ».
 - Titre 2 « Existant chez le client » + tableau 2 colonnes sans en-tête : Logiciel actuel | à compléter ; Données à reprendre | à compléter ; Populations concernées | à compléter.
 - Titre 2 « Règles de gestion » + tableau : Règle | Détail | Source (accord, usage, loi) ; 3 lignes vides.
@@ -57,7 +59,7 @@ Document : Google Doc « MASTER Client AKRONO V2 » (`1TIunz3MuHl83BLF94HteGLygm
 
 ## Gabarit d'un SOUS-ONGLET de module (ex. Congés payés, Mutuelle)
 
-Titre 1 = nom du sujet en clair (ex. « Congés payés »), ligne italique grise d'une phrase disant ce que l'onglet décrit, puis les sections Règles de gestion, Points à confirmer et Décisions ci-dessus, puis : Titre 2 « Existant dans le logiciel actuel » + tableau : Point | Dans le logiciel actuel | Retenu pour Akrono ; 3 lignes vides. On y écrit, sujet par sujet, ce que fait le logiciel repris et ce qui est retenu. Pas de carte. Lignes déjà écrites dans « Règles de gestion » : « Effet sur les compteurs » pour une absence (compte pour l'acquisition des congés payés ? réduit les RTT ?) ; « Reprise » pour un compteur (soldes repris de …, arrêtés au …).
+Titre 1 = nom du sujet en clair (ex. « Congés payés »), ligne italique grise d'une phrase disant ce que l'onglet décrit, puis les sections Règles de gestion, Points à confirmer et Décisions ci-dessus (sections 5, 6 et 7 de l'original), puis : section 8, Titre 2 « Existant dans le logiciel actuel » + tableau : Point | Dans le logiciel actuel | Retenu pour Akrono ; 3 lignes vides. On y écrit, sujet par sujet, ce que fait le logiciel repris et ce qui est retenu. Pas de carte. Lignes déjà écrites dans « Règles de gestion » : « Effet sur les compteurs » pour une absence (compte pour l'acquisition des congés payés ? réduit les RTT ?) ; « Reprise » pour un compteur (soldes repris de …, arrêtés au …).
 
 ## Couleurs des modules (Tailwind 50 / 100 / 600 / 700) et dossier dans le code
 

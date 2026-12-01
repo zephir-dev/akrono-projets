@@ -21,8 +21,14 @@ function datesDe(s) {
   for (let i = f.length - 1; i >= 0; i--) { if (f[i][2]) y = f[i][2]; else f[i][2] = y; }
   return f.filter(x => x[2]).map(([d, m, yy]) => jour(yy, m, d)).filter(x => x !== null);
 }
+// « Décembre 2026 », « fin décembre 2026 » : dernier jour du mois, pour ne jamais signaler un retard trop tôt.
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function moisDe(s) {
+  return [...String(s || '').toLowerCase().matchAll(/(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\s+(\d{4})/g)]
+    .map(m => { const i = MOIS.findIndex(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '') === m[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '')); return Date.UTC(+m[2], i + 1, 0) / JOUR; }); // jour 0 du mois suivant = dernier jour du mois
+}
 // Plusieurs dates : la plus tardive fait foi.
-const echeance = s => { const d = datesDe(s); return d.length ? Math.max(...d) : null; };
+const echeance = s => { const d = [...datesDe(s), ...moisDe(s)]; return d.length ? Math.max(...d) : null; };
 // Période « du ... au ... » ; une seule date donne une période d'un jour.
 function periode(s) {
   const d = datesDe(s);

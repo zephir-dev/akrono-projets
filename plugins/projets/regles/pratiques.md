@@ -1,11 +1,13 @@
 # Pratiques de travail des projets Akrono (copie)
 
-Copie du 01/12/2026 du fichier PRATIQUES.md, version du 20/11/2026 (point projets du 16/11), rangé dans le Drive partagé AKRONO PROJETS, dossier `_METHODE (A lire)/claude`. **Le Drive reste la référence** jusqu'à la décision de l'équipe en Point MASTER ; en cas d'écart, le Drive fait foi. Seuls les noms de clients et une adresse ont été retirés. Ce fichier se lit avec `gabarit-master-v2.md`.
+Copie du 01/12/2026 du fichier PRATIQUES.md, version du 20/11/2026 (point projets du 16/11), rangé dans le Drive partagé AKRONO PROJETS, dossier `_METHODE (A lire)/claude`. **Le Drive reste la référence** jusqu'à la décision de l'équipe en Point MASTER ; en cas d'écart, le Drive fait foi.
+
+Différences avec l'original, lu dans l'aperçu du Drive : mise en forme Markdown ; noms de clients, une adresse et un chemin local retirés ; un passage coupé par l'aperçu (texte entre chevrons) complété et marqué **[complété]**. Relire l'original avant toute décision. Ce fichier se lit avec `gabarit-master-v2.md`.
 
 ## Le MASTER
 
 - Modèle : « MASTER Client AKRONO V2 » dans le Drive partagé des projets, dossier « _METHODE (A lire) ». Une version par mois : avant de travailler, vérifier qu'on part du dernier modèle.
-- Un MASTER par client, copié du modèle et rangé dans le dossier du client.
+- Un MASTER par client, copié du modèle et rangé dans le dossier du client **[complété : suite coupée par l'aperçu]**.
 - Le consultant ne le remplit pas à la main : l'IA le met à jour à partir des comptes rendus, des mails, de la proposition commerciale et des enregistrements.
 - Onglets de premier niveau fixes : Planning du projet, Projet, Réunions, Anomalies et évolutions, un onglet par module, Modules hors périmètre. Sous Réunions : un compte rendu par réunion. Il n'y a plus d'onglets d'univers.
 - Le périmètre (onglet Périmètre, d'après la proposition commerciale) dit quels modules sont achetés. Les modules non retenus ne sont pas supprimés : leur ligne passe dans l'onglet Hors périmètre et leur onglet est déplacé sous Modules hors périmètre.

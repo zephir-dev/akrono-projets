@@ -7,6 +7,10 @@ const J = (s) => { const [d, m, y] = s.split('/').map(Number); return jour(y, m,
 assert.equal(fmt(echeance('01/12 et 10/12/2026')), '10/12/2026');
 assert.equal(echeance('à définir'), null);
 assert.equal(echeance('31/02/2026'), null);
+assert.equal(fmt(echeance('Décembre 2026')), '31/12/2026');
+assert.equal(fmt(echeance('fin decembre 2026')), '31/12/2026');
+assert.equal(fmt(echeance('Février 2028')), '29/02/2028');
+assert.equal(echeance('à fixer'), null);
 assert.deepEqual(periode('du 05/10 au 12/10/2026').map(fmt), ['05/10/2026', '12/10/2026']);
 assert.deepEqual(periode('du 20/12 au 10/01/2027').map(fmt), ['20/12/2026', '10/01/2027']);
 assert.deepEqual(periode('01/01/2027').map(fmt), ['01/01/2027', '01/01/2027']);
