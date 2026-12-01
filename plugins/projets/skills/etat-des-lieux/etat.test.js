@@ -1,6 +1,6 @@
 // node etat.test.js : contrôles sur des données d'exemple, sans navigateur.
 const assert = require('node:assert/strict');
-const { echeance, periode, controler, jour, fmt } = require('./etat.js');
+const { echeance, periode, controler, jour, fmt, anonymiseur } = require('./etat.js');
 
 const J = (s) => { const [d, m, y] = s.split('/').map(Number); return jour(y, m, d); };
 
@@ -53,4 +53,13 @@ const lr = { prochaine: 'Date 30/11/2026 à 14 h ; reprise des engagements du 18
 assert.equal(controler(lr, J('02/12/2026')).alertes.length, 0);
 assert.equal(controler(lr, J('03/12/2026')).alertes[0].famille, 'Compte rendu manquant');
 assert.equal(controler({ ...lr, crs: ['30/11/2026', '23/11/2026'] }, J('05/12/2026')).alertes.length, 0);
+// Noms : prénom commun aux deux côtés, nom déjà remplacé jamais relu.
+const an = anonymiseur(['Anne CLIENT', 'Paul DURAND'], ['Anne KEMEO']);
+assert.equal(an.masque('Envoyer à Anne KEMEO et à Paul'), 'Envoyer à [Kéméo] et à [client]');
+assert.equal(an.masque('Voir avec Anne'), 'Voir avec [nom]');
+assert.equal(an.cote('Anne CLIENT'), 'Client');
+assert.equal(an.cote('Anne KEMEO'), 'Kéméo');
+assert.equal(an.cote('Anne'), 'Non identifié');
+assert.equal(an.cote('Paul DURAND et Anne KEMEO'), 'Client et Kéméo');
+assert.equal(anonymiseur([], []).masque('texte'), 'texte');
 console.log('etat.test.js : tout est bon');

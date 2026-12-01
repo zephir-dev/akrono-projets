@@ -90,6 +90,27 @@ function controler(lec, today) {
   };
 }
 
+// Classe un responsable côté client ou côté Kéméo et masque les noms connus dans un texte, en un seul passage
+// (un nom déjà remplacé n'est jamais relu). Un mot présent des deux côtés (prénom commun) devient « [nom] ».
+function anonymiseur(nomsClient, nomsKemeo) {
+  const esc = m => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const bas = s => s.toLowerCase();
+  const formes = new Map();
+  const ajoute = (forme, rep) => { const k = bas(forme); formes.set(k, formes.has(k) && formes.get(k) !== rep ? '[nom]' : rep); };
+  for (const [liste, rep] of [[nomsClient, '[client]'], [nomsKemeo, '[Kéméo]']])
+    for (const n of liste) { ajoute(n, rep); n.split(/\s+/).filter(m => m.length >= 3).forEach(m => ajoute(m, rep)); }
+  const cles = [...formes.keys()].sort((a, b) => b.length - a.length);
+  const re = cles.length ? new RegExp('(^|[^\\p{L}])(' + cles.map(esc).join('|') + ')(?=$|[^\\p{L}])', 'giu') : null;
+  const masque = s => (re ? s.replace(re, (_, avant, nom) => avant + formes.get(bas(nom))) : s)
+    .replace(/(\[(client|Kéméo|nom)\])(\s*\[(client|Kéméo|nom)\])+/g, '$1');
+  const cote = resp => {
+    const vus = new Set(re ? [...resp.matchAll(re)].map(m => formes.get(bas(m[2]))) : []);
+    const c = vus.has('[client]') || /\bclient/i.test(resp), k = vus.has('[Kéméo]') || /k[ée]m[ée]o/i.test(resp);
+    return c && k ? 'Client et Kéméo' : c ? 'Client' : k ? 'Kéméo' : 'Non identifié';
+  };
+  return { masque, cote };
+}
+
 function lire() {
   const txt = e => (e ? e.innerText : '').replace(/\s+/g, ' ').trim();
   const rows = t => [...t.rows].map(r => [...r.cells].map(txt));
@@ -110,24 +131,9 @@ function lire() {
   const manquants = [];
   const need = (nom, v) => { if (!v || (Array.isArray(v) && !v.length)) manquants.push(nom); return v; };
   const col = (head, re) => head.findIndex(h => re.test(h));
-  const esc = m => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
   // Intervenants : servent seulement à classer les responsables, jamais renvoyés.
   const noms = re => { const t = tableUnder(re); return t ? rows(t).slice(1).map(r => r[0]).filter(n => n && !/^(nom|prénom nom)$/i.test(n)) : []; };
-  const nomsClient = noms(/^Côté client$/), nomsKemeo = noms(/^Côté Kéméo$/);
-  const cite = (n, s) => n.split(/\s+/).filter(m => m.length >= 3).some(m => new RegExp('(^|[^\\p{L}])' + esc(m) + '($|[^\\p{L}])', 'iu').test(s));
-  const cote = resp => {
-    const c = nomsClient.some(n => cite(n, resp)) || /\bclient/i.test(resp);
-    const k = nomsKemeo.some(n => cite(n, resp)) || /k[ée]m[ée]o/i.test(resp);
-    return c && k ? 'Client et Kéméo' : c ? 'Client' : k ? 'Kéméo' : 'Non identifié';
-  };
-  const masque = s => {
-    let out = s;
-    for (const [liste, rep] of [[nomsClient, '[client]'], [nomsKemeo, '[Kéméo]']])
-      for (const n of liste) for (const m of [n, ...n.split(/\s+/).filter(m => m.length >= 3)])
-        out = out.replace(new RegExp('(^|[^\\p{L}])' + esc(m) + '(?=$|[^\\p{L}])', 'giu'), '$1' + rep);
-    return out.replace(/(\[(client|Kéméo)\])(\s*\[(client|Kéméo)\])+/g, '$1');
-  };
+  const { masque, cote } = anonymiseur(noms(/^Côté client$/), noms(/^Côté Kéméo$/));
 
   // Bandeau de Planning du projet : on garde le consultant, la mise en production et la date de mise à jour.
   const bandeau = {};
@@ -193,5 +199,5 @@ function resumer() {
 
 // Dans Chrome, le résumé est gardé dans window.__etat et lu ensuite par tranches (l'outil coupe les longues réponses).
 typeof document === 'undefined'
-  ? (module.exports = { datesDe, echeance, periode, controler, jour, fmt })
+  ? (module.exports = { datesDe, echeance, periode, controler, jour, fmt, anonymiseur })
   : ((window.__etat = resumer()), `${window.__etat.length} caractères ; lire window.__etat.slice(0, 900), puis slice(900, 1800), et ainsi de suite`);
