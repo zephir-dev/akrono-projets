@@ -4,14 +4,38 @@ Méthode commune de conduite des projets clients Akrono, distribuée comme plugi
 
 **Statut : POC du 01/12/2026, présenté au Point MASTER du 07/12/2026.**
 
+## À quoi sert l'outil
+
+Aujourd'hui, un projet client vit à plusieurs endroits : le MASTER, l'onglet Projet du tableau de bord, d'anciens suivis, les notes de chaque consultant et les mails. Chacun le mène à sa façon. L'outil répond à trois besoins.
+
+| Besoin | Ce que fait l'outil |
+|---|---|
+| Mener tous les projets de la même façon | Les règles communes sont dans ce dépôt. Une fois le plugin installé, le Claude de chaque consultant les lit seul dès qu'on travaille sur un projet : MASTER, compte rendu, rangement d'un document, mail au client. Une règle change au Point MASTER, pour tout le monde en même temps. |
+| Une seule source par projet | Le MASTER V2 du client : tout ce qui est décidé ou promis y finit, rien n'est recopié ailleurs. |
+| Voir où en sont les projets | L'état des lieux lit les MASTER sans rien y écrire et publie une page : actions en retard, comptes rendus manquants, mises en service dépassées, phase de chaque module, actions de la semaine, actions ouvertes côté client et côté Kéméo. On le lance avant le Point MASTER. |
+
+**Pour lancer et suivre un projet, étape par étape : [lancer-et-suivre.md](plugins/projets/regles/lancer-et-suivre.md).**
+
+### Ce qui est prouvé au 07/12/2026
+
+- La lecture des MASTER par Google donne le même résultat que la lecture par Chrome sur cinq MASTER V2, sans les modifier (date de modification inchangée), en 12 à 31 secondes par MASTER.
+- Les contrôles de l'état des lieux ont leurs tests (`etat.test.js`).
+- Un projet a été lancé de bout en bout le 01/12/2026 : son MASTER a été relu sans partie manquante ni alerte. Les étapes de `lancer-et-suivre.md` sont tirées de ce lancement.
+
+### Ce qui ne l'est pas encore
+
+- Aucun autre consultant n'a installé le plugin.
+- La skill `etat-des-lieux` n'a pas tourné telle qu'installée : les lectures du POC ont été faites avec le même script, collé à la main.
+- Le lancement s'est fait avec Claude dans Chrome, étape par étape ; aucune skill ne l'automatise.
+
 ## Ce que contient le plugin `projets`
 
 | Élément | Rôle |
 |---|---|
-| `regles/` | Les règles : copie datée de GABARIT et PRATIQUES (le Drive reste la référence), règles communes proposées, contrôles de l'état des lieux. |
+| `regles/` | Les règles : copie datée de GABARIT et PRATIQUES (le Drive reste la référence), règles communes proposées, étapes pour lancer et suivre un projet, contrôles de l'état des lieux. |
 | Skill `methode` | Se charge seule dès qu'on travaille sur un projet client et indique quelle règle lire. |
-| Skill `etat-des-lieux` | `/projets:etat-des-lieux` : lit chaque MASTER V2 dans Chrome, applique les contrôles, publie une page HTML. Lecture seule. |
-| `google/` (hors plugin) | Test de la lecture des MASTER par Google (Apps Script), mêmes contrôles. Ce que fait Google, avec quels droits et ce qui sort : [google/README.md](google/README.md). |
+| Skill `etat-des-lieux` | `/projets:etat-des-lieux` : lit chaque MASTER V2 par Google ou, à défaut, par Chrome, applique les contrôles, publie une page HTML. Lecture seule. |
+| `google/` (hors plugin) | Lecture des MASTER par Google (Apps Script, droits en lecture seule), mêmes contrôles ; version 2 publiée le 01/12/2026. Ce que fait Google, avec quels droits et ce qui sort : [google/README.md](google/README.md). |
 
 ## Installer (une fois par poste)
 
