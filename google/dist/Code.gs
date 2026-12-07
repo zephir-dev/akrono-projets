@@ -1,4 +1,5 @@
 // Fichier assemblé par google/construire.py : ne pas modifier à la main.
+const VERSION_CODE = '2026-12-01 eae595ea';
 
 // ---- Contrôles, repris de plugins/projets/skills/etat-des-lieux/etat.js ----
 const JOUR = 864e5;
@@ -19,10 +20,11 @@ function datesDe(s) {
   return f.filter(x => x[2]).map(([d, m, yy]) => jour(yy, m, d)).filter(x => x !== null);
 }
 // « Décembre 2026 », « fin décembre 2026 » : dernier jour du mois, pour ne jamais signaler un retard trop tôt.
+// « Avant janvier 2027 » : dernier jour du mois précédent ; « avant fin décembre 2026 » reste fin décembre.
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 function moisDe(s) {
-  return [...String(s || '').toLowerCase().matchAll(/(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\s+(\d{4})/g)]
-    .map(m => { const i = MOIS.findIndex(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '') === m[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '')); return Date.UTC(+m[2], i + 1, 0) / JOUR; }); // jour 0 du mois suivant = dernier jour du mois
+  return [...String(s || '').toLowerCase().matchAll(/(avant\s+)?(fin\s+)?(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\s+(\d{4})/g)]
+    .map(m => { const i = MOIS.findIndex(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '') === m[3].normalize('NFD').replace(/[\u0300-\u036f]/g, '')); return Date.UTC(+m[4], m[1] && !m[2] ? i : i + 1, 0) / JOUR; }); // jour 0 d'un mois = dernier jour du mois d'avant
 }
 // Plusieurs dates : la plus tardive fait foi.
 const echeance = s => { const d = [...datesDe(s), ...moisDe(s)]; return d.length ? Math.max(...d) : null; };
@@ -112,66 +114,89 @@ function anonymiseur(nomsClient, nomsKemeo) {
 // Option C, test : Google lit un MASTER V2, sans Claude ni Chrome.
 // Application web exécutée avec le compte de la personne qui l'ouvre, réservée au domaine.
 // Appel : <adresse de l'application>/exec?id=<identifiant du Google Doc du MASTER>
-// Lecture seule : rien n'est écrit, ni dans le MASTER ni ailleurs.
+// Lecture seule : rien n'est écrit, ni dans le MASTER ni ailleurs. Le MASTER est lu par l'API Google Docs
+// (service avancé « Docs »), qui accepte un droit en lecture seule (voir appsscript.json).
 // Les contrôles (jour, datesDe, echeance, periode, controler...) sont ajoutés au-dessus de ce fichier par
 // construire.py, depuis plugins/projets/skills/etat-des-lieux/etat.js : un seul code pour Chrome et pour Google.
 
 function doGet(e) {
-  const id = e && e.parameter && e.parameter.id;
+  return lecture(e);
+}
+
+// Lit un MASTER et renvoie son état des lieux en JSON. Ajouter &titres=1 pour avoir aussi les titres des onglets lus.
+function lecture(e) {
+  const p = (e && e.parameter) || {};
   const t0 = Date.now();
   let res;
   try {
-    if (!id) throw new Error("paramètre id manquant : ajouter ?id=<identifiant du MASTER> à l'adresse");
-    const modifie = DriveApp.getFileById(id).getLastUpdated();
+    if (!p.id) throw new Error("paramètre id manquant : ajouter ?id=<identifiant du MASTER> à l'adresse");
+    const modifie = DriveApp.getFileById(p.id).getLastUpdated();
     const t1 = Date.now();
-    const doc = DocumentApp.openById(id);
-    const onglets = tousLesOnglets(doc);
+    const doc = Docs.Documents.get(p.id, { includeTabsContent: true, fields: CHAMPS_DOC });
+    const onglets = ongletsApi(doc);
     const t2 = Date.now();
-    const today = aujourdhui();
-    res = resumerOnglets(onglets, today);
-    res.titre = doc.getName();
+    res = resumerOnglets(onglets, aujourdhui());
+    res.titre = doc.title;
     res.modifie_le = Utilities.formatDate(modifie, 'Europe/Paris', 'dd/MM/yyyy HH:mm');
     res.duree_ms = { date_drive: t1 - t0, lecture_onglets: t2 - t1, total: Date.now() - t0 };
-    res.titres_onglets = onglets.map(o => o.titre);
+    if (p.titres === '1') res.titres_onglets = onglets.map(o => o.titre);
   } catch (err) {
     res = { erreur: String((err && err.message) || err), duree_ms: { total: Date.now() - t0 } };
   }
+  res.version_code = VERSION_CODE;
   return ContentService.createTextOutput(JSON.stringify(res, null, 1)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Tous les onglets, sous-onglets compris (Document.getTabs ne rend que le premier niveau).
-function tousLesOnglets(doc) {
+// Ne demander à l'API que le texte, les styles de titre et la structure : sans ce filtre, Google renvoie toute la mise en forme
+// et la lecture est deux à trois fois plus lente. Trois niveaux de sous-onglets et deux de tableaux imbriqués.
+const CHAMPS_PARA = 'paragraph(elements(textRun/content,person/personProperties,richLink/richLinkProperties/title,dateElement/dateElementProperties/displayText),paragraphStyle/namedStyleType)';
+const CHAMPS_CORPS = `documentTab/body/content(${CHAMPS_PARA},table/tableRows/tableCells/content(${CHAMPS_PARA},table/tableRows/tableCells/content(${CHAMPS_PARA})))`;
+const CHAMPS_ONGLET = `tabProperties/title,${CHAMPS_CORPS}`;
+const CHAMPS_DOC = `title,tabs(${CHAMPS_ONGLET},childTabs(${CHAMPS_ONGLET},childTabs(${CHAMPS_ONGLET},childTabs(${CHAMPS_ONGLET}))))`;
+
+// Tous les onglets du document rendu par l'API Google Docs, sous-onglets compris, dans l'ordre du document.
+function ongletsApi(doc) {
   const out = [];
   const visiter = tab => {
-    out.push({ titre: tab.getTitle(), elements: elementsDe(tab.asDocumentTab().getBody()) });
-    tab.getChildTabs().forEach(visiter);
+    out.push({ titre: (tab.tabProperties || {}).title || '', elements: elementsApi(((tab.documentTab || {}).body || {}).content || []) });
+    (tab.childTabs || []).forEach(visiter);
   };
-  doc.getTabs().forEach(visiter);
+  (doc.tabs || []).forEach(visiter);
   return out;
 }
 
-// Corps d'un onglet en objets simples : titres (niveau 1 à 6), paragraphes et tableaux.
-function elementsDe(body) {
-  const T = DocumentApp.ElementType, H = DocumentApp.ParagraphHeading;
-  const niveaux = [H.HEADING1, H.HEADING2, H.HEADING3, H.HEADING4, H.HEADING5, H.HEADING6];
+// Corps d'un onglet en objets simples : titres (niveau 1 à 6), paragraphes (listes comprises) et tableaux.
+// Sommaires, sauts de section et images sont ignorés.
+const NIVEAUX_API = { HEADING_1: 1, HEADING_2: 2, HEADING_3: 3, HEADING_4: 4, HEADING_5: 5, HEADING_6: 6 };
+function elementsApi(content) {
   const out = [];
-  for (let i = 0; i < body.getNumChildren(); i++) {
-    const el = body.getChild(i), type = el.getType();
-    if (type === T.TABLE) {
-      const t = el.asTable(), lignes = [];
-      for (let r = 0; r < t.getNumRows(); r++) {
-        const row = t.getRow(r), cells = [];
-        for (let c = 0; c < row.getNumCells(); c++) cells.push(propre(row.getCell(c).getText()));
-        lignes.push(cells);
-      }
+  for (const el of content) {
+    if (el.table) {
+      const lignes = (el.table.tableRows || []).map(r => (r.tableCells || []).map(c => propre(texteContenu(c.content || []))));
       out.push({ type: 'TABLE', niveau: 99, lignes, texte: lignes.map(l => l.join(' ')).join(' ') });
-    } else if (type === T.PARAGRAPH || type === T.LIST_ITEM) {
-      const p = type === T.PARAGRAPH ? el.asParagraph() : el.asListItem();
-      const n = niveaux.indexOf(p.getHeading()) + 1;
-      out.push({ type: n ? 'H' + n : 'P', niveau: n || 99, texte: propre(p.getText()) });
+    } else if (el.paragraph) {
+      const n = NIVEAUX_API[(el.paragraph.paragraphStyle || {}).namedStyleType] || 0;
+      out.push({ type: n ? 'H' + n : 'P', niveau: n || 99, texte: propre(texteParagraphe(el.paragraph)) });
     }
   }
   return out;
+}
+
+// Texte d'une case : ses paragraphes et ses tableaux imbriqués.
+function texteContenu(content) {
+  return content.map(el => el.paragraph ? texteParagraphe(el.paragraph)
+    : el.table ? (el.table.tableRows || []).map(r => (r.tableCells || []).map(c => texteContenu(c.content || [])).join(' ')).join(' ')
+    : '').join(' ');
+}
+
+// Texte d'un paragraphe ; les puces intelligentes (personne, lien, date) donnent le texte qu'elles affichent.
+function texteParagraphe(p) {
+  return (p.elements || []).map(x =>
+    x.textRun ? x.textRun.content || ''
+    : x.person ? ((x.person.personProperties || {}).name || (x.person.personProperties || {}).email || '')
+    : x.richLink ? (x.richLink.richLinkProperties || {}).title || ''
+    : x.dateElement ? (x.dateElement.dateElementProperties || {}).displayText || ''
+    : '').join('');
 }
 
 function aujourdhui() {

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const code = fs.readFileSync(path.join(__dirname, 'dist', 'Code.gs'), 'utf8');
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(code + '\nthis.resumerOnglets = resumerOnglets; this.jour = jour;', ctx);
+vm.runInContext(code + '\nthis.resumerOnglets = resumerOnglets; this.jour = jour; this.ongletsApi = ongletsApi;', ctx);
 
 const P = texte => ({ type: 'P', niveau: 99, texte });
 const H = (n, texte) => ({ type: 'H' + n, niveau: n, texte });
@@ -40,4 +40,36 @@ assert.equal(r.sans_date, 1);
 assert.deepEqual(r.ouvertes, { Client: 2, 'Kéméo': 1 });
 assert.equal(r.modules[0].phase, 'P et R');
 assert.deepEqual(r.anomalies, { ouvertes: 1, bloquantes: 1 });
+// Lecture d'un document tel que le rend l'API Google Docs : sous-onglets, titres, listes, cases à plusieurs
+// paragraphes, puces intelligentes (personne, lien, date).
+const run = t => ({ textRun: { content: t } });
+const para = (els, style = 'NORMAL_TEXT', bullet) => ({ paragraph: { elements: els, paragraphStyle: { namedStyleType: style }, ...(bullet ? { bullet: {} } : {}) } });
+const cell = (...paras) => ({ content: paras });
+const doc = {
+  title: 'MASTER TEST',
+  tabs: [
+    { tabProperties: { title: 'ACTIONS ET ENGAGEMENTS' }, documentTab: { body: { content: [
+      { sectionBreak: {} },
+      para([run('Actions et engagements\n')], 'HEADING_1'),
+      para([run('Une ligne par action.\n')], 'NORMAL_TEXT', true),
+      { table: { tableRows: [
+        { tableCells: [cell(para([run('Action\n')])), cell(para([run('Responsable\n')])), cell(para([run('Échéance\n')])), cell(para([run('État\n')]))] },
+        { tableCells: [
+          cell(para([run('Envoyer '), { richLink: { richLinkProperties: { title: 'le fichier', uri: 'https://exemple' } } }, run('\n')])),
+          cell(para([{ person: { personProperties: { name: 'Prénom CLIENT', email: 'client@exemple.fr' } } }, run('\n')])),
+          cell(para([{ dateElement: { dateElementProperties: { displayText: '20/11/2026' } } }, run('\n')])),
+          cell(para([run('Fait\n')]), para([run('le 12/11\n')]))] }
+      ] } }
+    ] } } },
+    { tabProperties: { title: 'REUNIONS' }, documentTab: { body: { content: [] } }, childTabs: [
+      { tabProperties: { title: 'CR DU 18/11/2026' }, documentTab: { body: { content: [para([run('6. Prochaine réunion\n')], 'HEADING_2')] } } }
+    ] }
+  ]
+};
+const lus = JSON.parse(JSON.stringify(ctx.ongletsApi(doc)));
+assert.deepEqual(lus.map(o => o.titre), ['ACTIONS ET ENGAGEMENTS', 'REUNIONS', 'CR DU 18/11/2026']);
+assert.deepEqual(lus[0].elements[0], { type: 'H1', niveau: 1, texte: 'Actions et engagements' });
+assert.deepEqual(lus[0].elements[1], { type: 'P', niveau: 99, texte: 'Une ligne par action.' });
+assert.deepEqual(lus[0].elements[2].lignes, [['Action', 'Responsable', 'Échéance', 'État'], ['Envoyer le fichier', 'Prénom CLIENT', '20/11/2026', 'Fait le 12/11']]);
+assert.deepEqual(lus[2].elements, [{ type: 'H2', niveau: 2, texte: '6. Prochaine réunion' }]);
 console.log('lecture-google.test.js : tout est bon');

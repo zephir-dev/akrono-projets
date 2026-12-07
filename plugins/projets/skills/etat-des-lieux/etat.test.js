@@ -11,6 +11,9 @@ assert.equal(fmt(echeance('Décembre 2026')), '31/12/2026');
 assert.equal(fmt(echeance('fin decembre 2026')), '31/12/2026');
 assert.equal(fmt(echeance('Février 2028')), '29/02/2028');
 assert.equal(echeance('à fixer'), null);
+assert.equal(fmt(echeance('Avant janvier 2027')), '31/12/2026'); // avant un mois : fin du mois précédent
+assert.equal(fmt(echeance('avant mars 2028')), '29/02/2028');
+assert.equal(fmt(echeance('Avant fin décembre 2026')), '31/12/2026'); // avant la fin du mois : fin de ce mois
 assert.deepEqual(periode('du 05/10 au 12/10/2026').map(fmt), ['05/10/2026', '12/10/2026']);
 assert.deepEqual(periode('du 20/12 au 10/01/2027').map(fmt), ['20/12/2026', '10/01/2027']);
 assert.deepEqual(periode('01/01/2027').map(fmt), ['01/01/2027', '01/01/2027']);

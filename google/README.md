@@ -2,7 +2,9 @@
 
 Ce dossier contient le programme Google (Apps Script) qui lit un MASTER V2 et en tire l'état des lieux, sans Claude ni Chrome pendant la lecture. Ce document dit exactement ce que fait Google, avec quels droits, et ce qui sort.
 
-**Statut : test du 01/12/2026**, sur un MASTER à la fois, en lecture seule. Rien n'est encore branché sur le classeur de l'équipe.
+**Statut : test du 01/12/2026 réussi** sur 4 MASTER V2 (64 à 75 onglets), un MASTER par appel, en lecture seule. Pour trois d'entre eux, le résultat est identique, champ par champ, à celui de la lecture par Chrome avec le même code. Pour le quatrième, seul le nombre d'actions sans échéance diffère d'une lecture par Chrome plus ancienne, faite avant que les échéances écrites en mois (« Décembre 2026 ») soient comprises. Rien n'est encore branché sur le classeur de l'équipe.
+
+**Version 2, publiée le 01/12/2026 à 18 h 38 à la même adresse :** lecture par l'API Google Docs au lieu de `DocumentApp`, avec des droits en lecture seule (vérifiés dans la vue d'ensemble du projet après autorisation). Avant publication, elle a été comparée à la version 1 dans une même exécution, élément par élément, sur 5 MASTER V2 (64 à 75 onglets) : aucune différence.
 
 ## En une phrase
 
@@ -22,14 +24,14 @@ Quand quelqu'un ouvre l'adresse du programme, Google ouvre le MASTER demandé av
 Un appel ressemble à `https://script.google.com/a/macros/<domaine>/s/<identifiant>/exec?id=<identifiant du MASTER>`. Google exécute alors la fonction `doGet` :
 
 1. **Date de modification.** `DriveApp.getFileById(id).getLastUpdated()` : Google donne la date de dernière modification du fichier. Elle servira plus tard à ne relire que les MASTER modifiés.
-2. **Ouverture.** `DocumentApp.openById(id)` charge le document en mémoire, côté Google. Le programme n'appelle aucune fonction de modification. À confirmer au test : la date de modification ne doit pas bouger entre deux appels.
-3. **Parcours des onglets.** `getTabs()` donne les onglets de premier niveau, `getChildTabs()` leurs sous-onglets, à tous les niveaux. Pour chaque onglet, le programme prend son titre (`getTitle()`) et son contenu (`asDocumentTab().getBody()`).
+2. **Lecture.** `Docs.Documents.get(id, { includeTabsContent: true, fields })` (service avancé « Google Docs API ») renvoie le document, côté Google. Le filtre `fields` ne demande que le titre des onglets, le texte, le style de titre des paragraphes et la structure des tableaux : sans lui, Google renvoie toute la mise en forme et la lecture est deux à trois fois plus lente. Le programme n'appelle aucune fonction de modification. Vérifié le 01/12/2026 (version 1) : un MASTER relu deux fois garde la même date de modification.
+3. **Parcours des onglets.** Les onglets de premier niveau, puis leurs sous-onglets (`childTabs`), sur trois niveaux. Pour chaque onglet, le programme prend son titre et son contenu.
 4. **Mise à plat du contenu.** Pour chaque élément du contenu, le programme garde seulement :
    - les titres, avec leur niveau (Titre 1 à Titre 6) ;
    - le texte des paragraphes et des listes ;
    - le texte de chaque case des tableaux.
    
-   Il ignore les images, la mise en forme, les commentaires, les suggestions et les liens.
+   Une puce intelligente donne le texte qu'elle affiche (nom d'une personne, titre d'un lien, date). Le programme ignore les images, la mise en forme, les commentaires et les suggestions.
 5. **Recherche des parties utiles**, par leur nom, comme dans le modèle V2 :
 
 | Partie du MASTER | Ce qui est lu | Ce qui est gardé |
@@ -55,13 +57,13 @@ Les autres onglets (modules, règles de gestion, points à confirmer, décisions
 
 ## Ce que contient la réponse
 
-Nom du document, date de modification, nombre d'onglets lus et leurs titres, responsable chez Kéméo, mise en production visée, date de mise à jour du bandeau, prochaine réunion, parties introuvables, date de lecture, dernier compte rendu, nombres de comptes rendus et d'actions, alertes (type, constat, côté, date, retard), actions à venir, actions ouvertes par côté, actions sans échéance, phases des modules, anomalies ouvertes et bloquantes, durées de lecture.
+Nom du document, date de modification, nombre d'onglets lus (leurs titres seulement avec `&titres=1` dans l'adresse), version du code (`version_code`, qui dit quel code a répondu), responsable chez Kéméo, mise en production visée, date de mise à jour du bandeau, prochaine réunion, parties introuvables, date de lecture, dernier compte rendu, nombres de comptes rendus et d'actions, alertes (type, constat, côté, date, retard), actions à venir, actions ouvertes par côté, actions sans échéance, phases des modules, anomalies ouvertes et bloquantes, durées de lecture.
 
 Aucun nom de personne du côté du client n'en sort : ils sont remplacés par « [client] », ceux de l'équipe par « [Kéméo] », et un prénom présent des deux côtés par « [nom] ». Seul le nom du responsable chez Kéméo, pris dans le bandeau, est rendu.
 
 ## Ce que le programme ne fait jamais
 
-Vérifiable dans `dist/Code.gs` : les seuls services Google appelés sont `DriveApp.getFileById().getLastUpdated()`, `DocumentApp.openById()` et ses fonctions de lecture, `Utilities.formatDate()` (dates) et `ContentService.createTextOutput()` (la réponse). Le programme :
+Vérifiable dans `dist/Code.gs` : les seuls services Google appelés sont `DriveApp.getFileById().getLastUpdated()`, `Docs.Documents.get()` (lecture), `Utilities.formatDate()` (dates) et `ContentService.createTextOutput()` (la réponse). Le programme :
 - n'écrit dans aucun document, aucun classeur, aucun fichier ;
 - n'envoie aucun mail et n'appelle aucune adresse extérieure ;
 - ne stocke rien (pas de mémoire entre deux appels, pas de cache) ;
@@ -70,11 +72,11 @@ Vérifiable dans `dist/Code.gs` : les seuls services Google appelés sont `Drive
 
 ## Droits demandés par Google
 
-Google déduit les droits du code et les fait valider par chaque personne, une fois, au premier appel :
-- **Google Docs**, en lecture et en modification : d'après la documentation Google de `DocumentApp.openById`, il n'existe pas de droit en lecture seule pour cette fonction. Le code ne fait que lire. À confirmer sur l'écran d'autorisation.
-- **Google Drive** : pour lire la date de modification du fichier. Sans déclaration plus étroite, Google peut annoncer un accès en lecture et en modification.
+Chaque personne valide les droits une fois, au premier appel. Depuis la version 2, ils sont déclarés dans le manifeste du projet (`appsscript.json`, copie dans ce dossier) au lieu d'être déduits du code :
+- **Google Docs en lecture seule** (`auth/documents.readonly`) : lire les MASTER.
+- **Google Drive en lecture seule** (`auth/drive.readonly`) : lire la date de modification du fichier.
 
-Piste pour la suite : déclarer des droits plus étroits (Drive en lecture seule) dans le manifeste du projet, et lire les Docs par l'API Google Docs, qui accepte un droit en lecture seule. À tester avant de l'annoncer.
+Version 1, pour mémoire : `DocumentApp.openById` n'existe pas en lecture seule, et Google demandait « voir, modifier, créer et supprimer tous vos documents Google Docs ».
 
 ## Traces chez Google
 
@@ -83,7 +85,7 @@ Piste pour la suite : déclarer des droits plus étroits (Drive en lecture seule
 
 ## Limites
 
-- **Durée :** Google arrête une exécution au bout de 6 minutes (compte Workspace). Le temps de lecture d'un MASTER est mesuré par le test (`duree_ms`).
+- **Durée :** Google arrête une exécution au bout de 6 minutes (compte Workspace). Mesuré le 01/12/2026 sur 5 MASTER de 64 à 75 onglets : 12 à 31 secondes par la version 2, contre 16 à 49 secondes par la version 1 dans les mêmes exécutions (28 à 63 secondes par l'API sans filtre de champs). Les durées varient beaucoup d'un appel à l'autre. Un appel par MASTER tient sans peine. Lire tous les MASTER en une seule exécution ne tiendrait pas : 31 projets demanderaient 10 à 20 minutes. L'option C complète devra ne relire que les MASTER modifiés, ne parcourir que les onglets utiles, ou découper la lecture en plusieurs exécutions.
 - **Noms des parties :** si le modèle du MASTER change le titre d'un onglet ou d'une section lue (tableau ci-dessus), la partie est signalée dans `manquants` et aucun contrôle n'en est tiré.
 - **Format des données :** les dates et l'avancement doivent suivre `regles/conduite-projet.md` pour être compris.
 
@@ -91,7 +93,8 @@ Piste pour la suite : déclarer des droits plus étroits (Drive en lecture seule
 
 - **Assembler le code :** `python3 google/construire.py` écrit `google/dist/Code.gs`. Il recopie les contrôles de `plugins/projets/skills/etat-des-lieux/etat.js` et ajoute `google/lecture-google.js`. Un seul code pour la lecture par Chrome et la lecture par Google. Ne jamais modifier `dist/Code.gs` à la main.
 - **Tester sans compte Google :** `node google/lecture-google.test.js` lit un MASTER d'exemple décrit comme Google le rend et vérifie le résultat. Les noms des personnes ne doivent pas en sortir.
-- **Installer :** nouveau projet sur script.google.com, coller `dist/Code.gs`, puis Déployer, « Application Web », exécution par l'utilisateur qui accède, accès réservé au domaine Kéméo.
+- **Comparer avec l'ancienne lecture :** `python3 google/construire.py --essai` écrit `dist/Essai.gs` (ajoute `essai.js`). Collé dans le projet sans le publier, il répond sur l'adresse de test (`/dev`) : `&diag=1` compte les sortes d'éléments du MASTER, `&comparer=1` lit le MASTER par les deux voies et renvoie les différences. Jamais publié sur l'adresse `/exec`.
+- **Installer :** nouveau projet sur script.google.com, dans le compte Kéméo, coller `dist/Code.gs` ; ajouter le service « Google Docs API » (Services, +, identifiant `Docs` : ce bouton vaut acceptation des conditions des API Google, à faire par la personne) ; afficher le manifeste (Paramètres du projet) et y reprendre `appsscript.json` ; puis Déployer, « Application Web », exécution par l'utilisateur qui accède, accès réservé au domaine Kéméo. Au premier appel, chaque personne autorise les droits ci-dessus ; Google perd alors le `?id=` de l'adresse et répond « paramètre id manquant » : il suffit de rouvrir l'adresse avec l'identifiant.
 - **Mettre à jour :** coller le nouveau code, puis Déployer, Gérer les déploiements, modifier le déploiement existant et choisir une nouvelle version. L'adresse ne change pas.
 - **Retirer :** archiver le déploiement ou supprimer le projet. Chaque personne peut aussi retirer l'accès dans les autorisations de son compte Google.
 

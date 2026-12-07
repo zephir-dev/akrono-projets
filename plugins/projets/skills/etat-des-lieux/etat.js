@@ -22,10 +22,11 @@ function datesDe(s) {
   return f.filter(x => x[2]).map(([d, m, yy]) => jour(yy, m, d)).filter(x => x !== null);
 }
 // « Décembre 2026 », « fin décembre 2026 » : dernier jour du mois, pour ne jamais signaler un retard trop tôt.
+// « Avant janvier 2027 » : dernier jour du mois précédent ; « avant fin décembre 2026 » reste fin décembre.
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 function moisDe(s) {
-  return [...String(s || '').toLowerCase().matchAll(/(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\s+(\d{4})/g)]
-    .map(m => { const i = MOIS.findIndex(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '') === m[1].normalize('NFD').replace(/[\u0300-\u036f]/g, '')); return Date.UTC(+m[2], i + 1, 0) / JOUR; }); // jour 0 du mois suivant = dernier jour du mois
+  return [...String(s || '').toLowerCase().matchAll(/(avant\s+)?(fin\s+)?(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\s+(\d{4})/g)]
+    .map(m => { const i = MOIS.findIndex(x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '') === m[3].normalize('NFD').replace(/[\u0300-\u036f]/g, '')); return Date.UTC(+m[4], m[1] && !m[2] ? i : i + 1, 0) / JOUR; }); // jour 0 d'un mois = dernier jour du mois d'avant
 }
 // Plusieurs dates : la plus tardive fait foi.
 const echeance = s => { const d = [...datesDe(s), ...moisDe(s)]; return d.length ? Math.max(...d) : null; };

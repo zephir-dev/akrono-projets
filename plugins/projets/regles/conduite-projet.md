@@ -12,7 +12,7 @@ Chaque règle dit d'où elle vient :
 | Règle | Origine | Pourquoi |
 |---|---|---|
 | Tout ce qui est décidé ou promis finit dans le MASTER du client : décisions dans l'onglet du module, actions dans Actions et engagements, compte rendu sous Réunions. | Pratique | L'état des lieux ne lit que le MASTER ; ce qui n'y est pas n'existe pas pour l'équipe. |
-| Chaque action a une échéance au format JJ/MM/AAAA, ou au mois (« décembre 2026 »). Plusieurs dates : la plus tardive fait foi. « À fixer » est à éviter. | Nouvelle | Au 01/12/2026, 52 actions ouvertes sur 74 n'avaient pas d'échéance lisible dans les quatre MASTER lus ; elles échappent au suivi. |
+| Chaque action a une échéance au format JJ/MM/AAAA, ou au mois (« décembre 2026 »). Plusieurs dates : la plus tardive fait foi. « À fixer » est à éviter. | Nouvelle | Au 01/12/2026, 41 actions ouvertes sur 76 n'avaient pas d'échéance lisible dans les quatre MASTER lus, même en comptant les échéances au mois ; elles échappent au suivi. |
 | L'avancement d'un module commence par son état : « Fait », « En cours », « À faire », puis une précision si besoin (ex. « Fait ; deux contrats à corriger »). | Nouvelle | L'état des lieux lit le premier mot pour savoir si la mise en service est tenue. |
 | Le compte rendu se termine par « Prochaine réunion » avec sa date. Il est écrit au plus tard deux jours après la réunion. | Pratique pour la rubrique (modèle de compte rendu) ; nouvelle pour le délai | Au-delà, l'état des lieux signale un compte rendu manquant. |
 | Le bandeau du Planning du projet est tenu à jour : mise en production visée, responsable chez Kéméo, date de dernière mise à jour. | Pratique (modèle V2) | Ce sont les premières lignes de l'état des lieux. |

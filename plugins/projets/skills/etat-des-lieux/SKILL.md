@@ -14,15 +14,25 @@ Lecture seule : rien n'est écrit dans les MASTER ni dans le Drive. Les règles 
 - La liste des projets dans `~/.config/akrono/projets-pilotage.json`, **hors du dépôt** (elle contient des noms de clients) :
 
 ```json
-{ "auteur": "Prénom NOM", "page": "", "projets": [ { "client": "NOM COURT", "master": "<identifiant du Google Doc du MASTER V2>" } ] }
+{ "auteur": "Prénom NOM", "page": "", "google_exec": "", "projets": [ { "client": "NOM COURT", "master": "<identifiant du Google Doc du MASTER V2>" } ] }
 ```
 
-Si le fichier manque, demander au consultant les clients et les liens de leurs MASTER V2, puis le créer. `page` reçoit l'adresse de la page publiée au premier passage.
+Si le fichier manque, demander au consultant les clients et les liens de leurs MASTER V2, puis le créer. `page` reçoit l'adresse de la page publiée au premier passage. `google_exec` est facultatif : l'adresse `/exec` du programme Google de lecture (voir `google/README.md` du dépôt) ; vide, la lecture se fait par Chrome.
 
 ## Déroulé
 
 1. Lire la liste des projets et le script `${CLAUDE_PLUGIN_ROOT}/skills/etat-des-lieux/etat.js`. Créer un dossier de travail daté (dossier temporaire de la session) avec un sous-dossier `lectures`.
-2. Pour chaque projet, dans un onglet Chrome du groupe de la session :
+2. Pour chaque projet, dans un onglet Chrome du groupe de la session, lire le MASTER par Google si `google_exec` est renseigné, sinon par Chrome.
+
+   **Par Google** (un MASTER par appel, 10 à 35 secondes chacun) :
+   - ouvrir `<google_exec>?id=<master>` ;
+   - Google répond en redirigeant vers `script.googleusercontent.com` : attendre que l'onglet y soit arrivé avant de lire la page, sinon l'outil refuse la lecture (« Security check failed ») ; attendre et relire l'état de l'onglet, sans relancer l'appel ;
+   - lire la page entière (`get_page_text`) : c'est le résumé en JSON ; vérifier qu'il n'a pas de champ `erreur` ; noter `version_code` (il dit quel code a répondu) ;
+   - écrire ce JSON dans `lectures/<client>.json`, en ajoutant `"client"` et `"master"` comme ci-dessous ;
+   - si l'onglet ne se stabilise pas (redirections en boucle, lecture refusée à chaque essai) : ouvrir `https://script.google.com/home` dans l'onglet, puis appeler l'adresse depuis la page avec `javascript_tool` : `window.__r = await fetch('<google_exec>?id=<master>', {credentials: 'same-origin'}).then(r => r.text())`, et lire `window.__r` par tranches de 900 caractères comme pour la lecture par Chrome ;
+   - premier appel d'un consultant : Google affiche un écran d'autorisation. Le consultant l'accepte lui-même, Claude ne clique jamais dessus. Après l'autorisation, Google perd le `?id=` et répond « paramètre id manquant » : rouvrir l'adresse avec l'identifiant.
+
+   **Par Chrome** :
    - ouvrir `https://docs.google.com/document/u/0/d/<master>/mobilebasic` (tout le MASTER sur une seule page) ;
    - passer à `javascript_tool` le contenu **complet** de `etat.js`, sans le modifier ; il renvoie la longueur du résumé ;
    - lire le résumé par tranches qui ne se recouvrent pas : `window.__etat.slice(0, 900)`, `window.__etat.slice(900, 1800)`, et ainsi de suite (l'outil coupe les réponses longues) ;
