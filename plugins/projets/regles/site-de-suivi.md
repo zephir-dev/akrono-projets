@@ -17,7 +17,7 @@ Aucune donnée de collaborateur d'un client sur le site.
 
 Le fichier `~/.config/akrono/suivi-projets.env` (droits 600) contient deux lignes : `SUIVI_URL=https://projets.kammi.io` et `SUIVI_JETON=<jeton>`. L'administrateur du site remet le jeton au consultant, une seule fois.
 
-- S'il manque : demander le jeton au consultant, écrire le fichier, puis vérifier par une lecture.
+- S'il manque : donner au consultant une commande à lancer lui-même dans son terminal, adaptée à son système, qui lui demande le jeton sans l'afficher et écrit le fichier avec des droits réservés à son compte. Lui dire de la lancer dans un terminal ordinaire, pas dans Claude Code, et attendre qu'il confirme. Le jeton ne passe ainsi pas par la conversation. Si le consultant l'a déjà collé dans la conversation, écrire le fichier avec, sans le répéter. Vérifier ensuite par une lecture.
 - Ne jamais afficher ni répéter le jeton, ni dans le chat ni dans une commande visible : le lire depuis le fichier (`set -a; . ~/.config/akrono/suivi-projets.env; set +a`).
 - Une réponse 401 : le jeton est faux ou a été renouvelé ; en demander un nouveau à l'administrateur.
 
