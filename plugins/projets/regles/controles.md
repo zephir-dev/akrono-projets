@@ -20,4 +20,4 @@ Informations affichées sans alerte : phase de chaque module à la date du jour 
 
 ## Données
 
-Lecture seule. Les noms des intervenants servent, dans le navigateur, à classer chaque responsable côté client ou côté Kéméo ; ils ne sont jamais renvoyés et sont masqués dans les textes. Seul le nom du responsable chez Kéméo (bandeau) est repris.
+Rien n'est écrit dans les MASTER ; les alertes sont reportées sur les fiches du site de suivi, après accord du consultant. Les noms des intervenants servent, dans le navigateur, à classer chaque responsable côté client ou côté Kéméo ; ils ne sont jamais renvoyés et sont masqués dans les textes. Seul le nom du responsable chez Kéméo (bandeau) est repris.

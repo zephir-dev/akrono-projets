@@ -34,7 +34,11 @@ Aujourd'hui, un projet client vit à plusieurs endroits : le MASTER, l'onglet Pr
 |---|---|
 | `regles/` | Les règles : copie datée de GABARIT et PRATIQUES (le Drive reste la référence), règles communes proposées, étapes pour lancer et suivre un projet, contrôles de l'état des lieux. |
 | Skill `methode` | Se charge seule dès qu'on travaille sur un projet client et indique quelle règle lire. |
-| Skill `etat-des-lieux` | `/projets:etat-des-lieux` : lit chaque MASTER V2 par Google ou, à défaut, par Chrome, applique les contrôles, publie une page HTML. Lecture seule. |
+| Skill `etat-des-lieux` | `/projets:etat-des-lieux` : lit chaque MASTER V2 par Google ou, à défaut, par Chrome, applique les contrôles, publie une page HTML, puis reporte les alertes sur les fiches du site de suivi après accord. Rien n'est écrit dans les MASTER. |
+| Skill `nouveau-client` | `/projets:nouveau-client` : protocole de lancement d'un projet, pour un nouveau client ou un client déjà suivi (aperçu, accord du consultant, dossier, documents, MASTER, fiche du site, vérification). On le lance depuis le site de suivi, bouton « Nouveau projet », avec le lien du dossier Drive du client. Brouillon à valider. |
+| Skill `initialiser-mes-projets` | `/projets:initialiser-mes-projets` : premier lancement. Range le jeton d'accès de Claude, reprend les projets en cours du consultant depuis l'onglet Projet du tableau de bord et crée leurs fiches sur le site, après son accord. |
+| Skill `mes-projets` | `/projets:mes-projets` : où en sont ses projets sur le site, et mise à jour d'une fiche après une action. |
+| Site de suivi | https://projets.kammi.io : une fiche par projet (phase, météo, point d'avancement, étapes, historique), « Mes projets », « Tous les projets » en tableau et « Point du lundi ». Accès et champs : [site-de-suivi.md](plugins/projets/regles/site-de-suivi.md). Le code du site n'est pas dans ce dépôt. |
 | `google/` (hors plugin) | Lecture des MASTER par Google (Apps Script, droits en lecture seule), mêmes contrôles ; version 2 publiée le 01/12/2026. Ce que fait Google, avec quels droits et ce qui sort : [google/README.md](google/README.md). |
 
 ## Installer (une fois par poste)
@@ -43,7 +47,8 @@ Aujourd'hui, un projet client vit à plusieurs endroits : le MASTER, l'onglet Pr
 2. Donner à git l'accès à GitHub : `gh auth login`, puis `gh auth setup-git`.
 3. Dans Claude Code : `/plugin marketplace add zephir-dev/akrono-projets`, puis `/plugin install projets@akrono-projets`.
 4. Dans `/plugin`, onglet des catalogues : activer la mise à jour automatique d'`akrono-projets` (elle est coupée par défaut pour un catalogue privé). Sans elle : `/plugin marketplace update akrono-projets`.
-5. Créer `~/.config/akrono/projets-pilotage.json` (voir la skill `etat-des-lieux`), ou laisser Claude le créer au premier lancement.
+5. Demander à l'administrateur du site son accès (lien pour choisir son mot de passe) et le jeton de son Claude, puis lancer `/projets:initialiser-mes-projets`.
+6. Créer `~/.config/akrono/projets-pilotage.json` (voir la skill `etat-des-lieux`), ou laisser Claude le créer au premier lancement.
 
 ## Faire évoluer une règle
 
