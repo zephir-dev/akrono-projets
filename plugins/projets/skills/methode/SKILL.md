@@ -9,11 +9,12 @@ Les règles sont dans le dossier `regles` du plugin. Lire celles qui concernent 
 
 | Tâche | À lire |
 |---|---|
-| Lancer un projet, ou savoir quoi faire à chaque réunion et chaque lundi | `${CLAUDE_PLUGIN_ROOT}/regles/lancer-et-suivre.md`, puis la règle citée à chaque étape |
+| Lancer un projet, ou savoir quoi faire à chaque réunion et chaque lundi | `${CLAUDE_PLUGIN_ROOT}/regles/lancer-et-suivre.md`, puis la règle citée à chaque étape. Pour un nouveau client, proposer au consultant la commande `/projets:nouveau-client`. |
 | Créer, compléter ou mettre en forme un MASTER | `${CLAUDE_PLUGIN_ROOT}/regles/gabarit-master-v2.md` puis `${CLAUDE_PLUGIN_ROOT}/regles/pratiques.md` |
 | Préparer une réunion, écrire un compte rendu, relancer le client | `${CLAUDE_PLUGIN_ROOT}/regles/pratiques.md` puis `${CLAUDE_PLUGIN_ROOT}/regles/conduite-projet.md` |
 | Ranger un document du client, passer un MASTER en V2 | `${CLAUDE_PLUGIN_ROOT}/regles/conduite-projet.md` |
 | Écrire un mail ou une page pour le client | `${CLAUDE_PLUGIN_ROOT}/regles/conduite-projet.md` (rubrique « Écrire au client ») |
+| Lire ou mettre à jour la fiche d'un projet sur le site de suivi | `${CLAUDE_PLUGIN_ROOT}/regles/site-de-suivi.md`. Premier lancement : `/projets:initialiser-mes-projets` ; faire le point : `/projets:mes-projets`. |
 | Comprendre une alerte de l'état des lieux | `${CLAUDE_PLUGIN_ROOT}/regles/controles.md` |
 
 ## Ce qui vaut toujours

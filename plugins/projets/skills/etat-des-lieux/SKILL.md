@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # État des lieux des projets
 
-Lecture seule : rien n'est écrit dans les MASTER ni dans le Drive. Les règles appliquées sont dans `${CLAUDE_PLUGIN_ROOT}/regles/controles.md`.
+Rien n'est écrit dans les MASTER ni dans le Drive. Seule écriture : les alertes sur les fiches du site de suivi, après accord (étape 5). Les règles appliquées sont dans `${CLAUDE_PLUGIN_ROOT}/regles/controles.md`.
 
 ## Prérequis
 
@@ -40,7 +40,11 @@ Si le fichier manque, demander au consultant les clients et les liens de leurs M
    Une page Google Docs refuse l'analyse d'un autre document : lire les MASTER un par un, ne pas chercher à contourner cette protection.
 3. Assembler la page : `python3 ${CLAUDE_PLUGIN_ROOT}/skills/etat-des-lieux/rendre.py <travail>/lectures <travail>/etat-des-lieux.html "<auteur>" "<version des règles>"`. Version des règles : la date de copie notée en tête de `regles/gabarit-master-v2.md`.
 4. Publier la page avec l'outil Artifact. Si `page` est renseigné, publier sur cette adresse (la lire d'abord avec `action: "read"` dans une nouvelle conversation) ; sinon publier, puis inscrire l'adresse dans `page`.
-5. Rendre compte en quelques lignes : le lien, le nombre d'alertes par famille, les projets en lecture partielle (champ `manquants`), et rappeler qu'une alerte fausse se corrige dans le MASTER, pas dans la page.
+5. Reporter les alertes sur le site de suivi, selon `${CLAUDE_PLUGIN_ROOT}/regles/site-de-suivi.md`. Sans fichier d'accès au site, passer cette étape et le dire.
+   - Lire les projets du site et retrouver la fiche de chaque MASTER lu : celle dont le champ `master` contient l'identifiant du MASTER. Un MASTER sans fiche, ou une fiche sans lien de MASTER : le signaler, ne rien créer.
+   - Préparer pour chaque fiche le champ `alertes` : une ligne par famille d'alerte, avec son nombre et l'élément le plus ancien, par exemple « 2 actions en retard, la plus ancienne au 08/12 » ; 600 caractères au plus ; aucun nom de collaborateur du client. Un MASTER lu sans alerte donne un champ vide, ce qui date le contrôle. Un MASTER non lu ou en lecture partielle : ne rien envoyer pour cette fiche.
+   - Montrer le tableau des fiches et de ce qui va y être écrit, attendre l'accord du consultant, envoyer `alertes` seul, puis relire.
+6. Rendre compte en quelques lignes : le lien, le nombre d'alertes par famille, les projets en lecture partielle (champ `manquants`), et rappeler qu'une alerte fausse se corrige dans le MASTER, pas dans la page.
 
 ## Si quelque chose bloque
 
