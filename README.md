@@ -43,12 +43,11 @@ Aujourd'hui, un projet client vit à plusieurs endroits : le MASTER, l'onglet Pr
 
 ## Installer (une fois par poste)
 
-1. Avoir Claude Code, l'extension Claude in Chrome, et un accès en lecture à `zephir-dev/akrono-projets`.
-2. Donner à git l'accès à GitHub : `gh auth login`, puis `gh auth setup-git`.
-3. Dans Claude Code : `/plugin marketplace add zephir-dev/akrono-projets`, puis `/plugin install projets@akrono-projets`.
-4. Dans `/plugin`, onglet des catalogues : activer la mise à jour automatique d'`akrono-projets` (elle est coupée par défaut pour un catalogue privé). Sans elle : `/plugin marketplace update akrono-projets`.
-5. Demander à l'administrateur du site son accès (lien pour choisir son mot de passe) et le jeton de son Claude, puis lancer `/projets:initialiser-mes-projets`.
-6. Créer `~/.config/akrono/projets-pilotage.json` (voir la skill `etat-des-lieux`), ou laisser Claude le créer au premier lancement.
+1. Avoir Claude Code et l'extension Claude in Chrome. Le dépôt est public : aucun compte GitHub n'est nécessaire.
+2. Dans Claude Code : `/plugin marketplace add zephir-dev/akrono-projets`, puis `/plugin install projets@akrono-projets`.
+3. Dans `/plugin`, onglet des catalogues : activer la mise à jour automatique d'`akrono-projets`. Sans elle : `/plugin marketplace update akrono-projets`.
+4. Demander à l'administrateur du site son accès (lien pour choisir son mot de passe) et le jeton de son Claude, puis lancer `/projets:initialiser-mes-projets`.
+5. Créer `~/.config/akrono/projets-pilotage.json` (voir la skill `etat-des-lieux`), ou laisser Claude le créer au premier lancement.
 
 ## Faire évoluer une règle
 
