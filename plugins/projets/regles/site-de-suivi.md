@@ -54,6 +54,34 @@ Chaque appel porte l'en-tête `Authorization: Bearer $SUIVI_JETON` ; les envois 
 
 Les dates sont au format `JJ/MM/AAAA`, ou vides. Un texte fait 600 caractères au plus. Une erreur 400 nomme le champ refusé.
 
+## Les développements
+
+Le site porte aussi une fiche par développement demandé par un ou plusieurs clients, tous produits confondus. La fiche renvoie au ticket des développeurs (ClickUp, GitHub), qui garde le détail technique.
+
+| Appel | Effet |
+|---|---|
+| `GET $SUIVI_URL/api/developpements` | `developpements` : toutes les fiches, chacune avec `demandes` (les clients demandeurs) et `historique`. |
+| `POST $SUIVI_URL/api/developpements` | Crée une fiche ; renvoie son `id`. `titre` et `produit` obligatoires. Accepte `demande` : le premier client demandeur. |
+| `POST $SUIVI_URL/api/developpements/<id>` | Modifie les champs envoyés, et eux seuls. |
+| `POST $SUIVI_URL/api/developpements/<id>/demandes` | Ajoute un client demandeur ; le même client une seconde fois ne change que son importance. |
+| `POST $SUIVI_URL/api/demandes/<id>/retirer` | Retire un client demandeur (corps `{}`). |
+
+| Champ | Contenu |
+|---|---|
+| `titre`, `description` | Le développement en une ligne ; le besoin en quelques phrases, dans les mots d'un consultant. |
+| `produit` | `Kammi`, `Labs` ou `Expert`. |
+| `etat` | `À arbitrer`, `Retenu`, `En cours`, `En recette`, `Livré` ou `Écarté`. Une fiche créée depuis la page entre toujours `À arbitrer`. |
+| `developpeur` | Prénom. |
+| `livraison`, `version` | Livraison prévue, texte libre (`15/01/2027` ou `Février 2027`) ; version qui porte le développement. |
+| `ticket` | Lien du ticket, commençant par `https://`, ou vide. |
+| `point` | Dernier point : une phrase. Le site note sa date et son auteur. |
+| Une demande | `projet_id` (la fiche projet du client sur le site) ou, pour un client sans projet, `client` (son nom) ; `importance` : `Bloquant`, `Important`, `Confort`, ou vide. |
+
+- « À arbitrer » veut dire noté, rien de promis. Inscrire une demande ne vaut pas accord : ne rien annoncer au client tant que la fiche n'est pas « Retenu ».
+- Ne pas inscrire d'office ce qu'un client demande : le consultant décide, demande par demande.
+- Un développement, plusieurs clients : avant de créer une fiche, chercher si le besoin est déjà suivi et y rattacher le client.
+- Passer une fiche à « Retenu » ou « Écarté » est un arbitrage : sur demande du consultant seulement.
+
 ## Règles
 
 - Avant de créer une fiche, lire les projets et vérifier que ce projet de ce client n'y est pas déjà, sans tenir compte de la casse, des accents ni d'un article. Un client peut avoir plusieurs fiches, une par projet.
