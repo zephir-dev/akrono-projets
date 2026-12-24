@@ -24,7 +24,7 @@ Garder les lignes dont « Consultant Principal » est `moi` (sans tenir compte d
 | Colonne du tableau de bord | Champ du site |
 |---|---|
 | Client | `client`, tel qu'il est écrit |
-| Solution | `produit` : Ak donne `Labs`, Ex donne `Expert`, Ka donne `Kammi` (deux premières lettres, sans tenir compte de la casse). Vide ou autre : poser la question. |
+| Solution | `produit`, toujours l'un des trois noms entiers `Labs`, `Expert` ou `Kammi` : Ak donne `Labs`, Ex donne `Expert`, Ka donne `Kammi` (deux premières lettres, sans tenir compte de la casse : « AK », « Exp » comptent). Vide ou autre : poser la question, en proposant les trois noms. |
 | Projets | `projet` |
 | Consultant Principal, Consultant renfort | `principal` = `moi`, `renfort` |
 | Statut | `statut`, tel quel. `phase` seulement si le statut la nomme sans doute possible (« Recette », « En production ») ; sinon la laisser vide et la proposer dans l'aperçu. |
@@ -39,7 +39,7 @@ Comparer chaque ligne aux fiches du site, closes ou non, quel que soit leur cons
 
 ## 4. Montrer l'aperçu et attendre l'accord
 
-Un tableau, une ligne par projet à créer, avec tous les champs, puis : les projets déjà présents, les questions (produit, côté d'une étape), ce qui manque (date, MASTER). Dès deux questions, les poser dans une page avec un bouton qui copie les réponses. Attendre un accord clair.
+Un tableau, une ligne par projet à créer, avec tous les champs, le produit écrit en toutes lettres (`Labs`, `Expert` ou `Kammi`, jamais le code du tableau de bord ni une abréviation), puis : les projets déjà présents, les questions (produit, côté d'une étape), ce qui manque (date, MASTER). Dès deux questions, les poser dans une page avec un bouton qui copie les réponses. Attendre un accord clair.
 
 ## 5. Créer et relire
 
