@@ -11,7 +11,7 @@ Le tableau de bord Kéméo n'est que lu. Rien n'est créé sur le site avant l'a
 
 ## 1. L'accès
 
-Si `~/.config/akrono/suivi-projets.env` manque, demander au consultant le jeton que l'administrateur lui a remis et écrire le fichier. Lire ensuite les projets du site : la réponse donne `moi`, le prénom du compte, et tous les projets déjà présents.
+Si `~/.config/akrono/suivi-projets.env` manque, faire enregistrer par le consultant le jeton que l'administrateur lui a remis, comme le décrit la règle (une commande qu'il lance dans son terminal), puis attendre sa confirmation. Lire ensuite les projets du site : la réponse donne `moi`, le prénom du compte, et tous les projets déjà présents.
 
 ## 2. Lire le tableau de bord
 
